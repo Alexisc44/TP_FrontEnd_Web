@@ -1,11 +1,14 @@
 .login-page {
   align-items: center;
   background: #f5f6f2;
+  box-sizing: border-box;
   color: #233a3b;
   display: flex;
   font-family: 'Inter', system-ui, sans-serif;
+  height: 100vh;
   justify-content: center;
   min-height: 100vh;
+  overflow: hidden;
   padding: 24px;
 }
 
@@ -96,5 +99,12 @@ button {
 
   &:hover {
     background: #245d56;
+  }
+}
+
+@media (max-width: 820px) {
+  .login-page {
+    height: auto;
+    overflow: visible;
   }
 }

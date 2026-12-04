@@ -7,6 +7,8 @@
 
 html {
   height: 100%;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   @include mat.theme(
     (
       color: (
@@ -17,6 +19,11 @@ html {
       density: 0,
     )
   );
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 body {
@@ -35,5 +42,7 @@ body {
   // Reset the user agent margin.
   margin: 0;
   height: 100%;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 /* You can add global styles to this file, and also import other style files */
