@@ -1,7 +1,33 @@
-<div>
-  <label for="username">Username</label>
-  <input type="text" id="username" placeholder="username" />
-  <label for="password">Password</label>
-  <input type="password" id="password" placeholder="password" />
-  <a (click)="login()"><button>Login</button></a>
-</div>
+<main class="login-page">
+  <form class="login-card" (submit)="login($event)">
+    <div class="login-brand">
+      <span class="brand-mark" aria-hidden="true">C</span>
+      <span>Cercle</span>
+    </div>
+
+    <div class="login-header">
+      <h1>Connexion</h1>
+      <p>Accédez à votre espace associatif</p>
+    </div>
+
+    <input
+      id="username"
+      name="username"
+      type="text"
+      placeholder="Identifiant"
+      aria-label="Identifiant"
+      autocomplete="username"
+      required
+    />
+    <input
+      id="password"
+      name="password"
+      type="password"
+      placeholder="Mot de passe"
+      aria-label="Mot de passe"
+      autocomplete="current-password"
+      required
+    />
+    <button type="submit">Se connecter</button>
+  </form>
+</main>

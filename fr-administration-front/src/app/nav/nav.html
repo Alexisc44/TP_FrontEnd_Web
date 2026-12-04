@@ -1,0 +1,17 @@
+<header class="site-header" *ngIf="isLogged">
+  <div class="nav-inner">
+    <a class="brand" routerLink="/home">
+      <span class="brand-mark" aria-hidden="true">C</span>
+      <span>Cercle</span>
+    </a>
+
+    <nav aria-label="Navigation principale">
+      <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        Accueil
+      </a>
+      <a routerLink="/users" routerLinkActive="active">Membres</a>
+    </nav>
+
+    <button class="logout-button" type="button" (click)="logout()">Déconnexion</button>
+  </div>
+</header>
