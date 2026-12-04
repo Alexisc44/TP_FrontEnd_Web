@@ -1,5 +1,20 @@
 # FrAdministrationFront
 
+## TODO
+
+- [ ] Accéder à son profil et mettre à jour ses informations (nom et mot de passe).
+- [ ] Lister les utilisateurs.
+- [ ] Lister les associations.
+- [ ] Accéder à la fiche d’un utilisateur (informations personnelles et associations dont il est au moins membre).
+- [ ] Accéder à la fiche d’une association (informations, membres et minutes).
+- [ ] Rechercher un utilisateur ou une association par son ID.
+- [ ] Supprimer une association ou un utilisateur.
+- [ ] Ajouter un utilisateur.
+- [ ] Ajouter une association.
+- [ ] Modifier une association (par exemple, modifier les rôles).
+
+
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
 
 ## Development server
