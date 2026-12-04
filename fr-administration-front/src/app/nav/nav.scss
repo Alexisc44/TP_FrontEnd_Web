@@ -20,25 +20,20 @@
 
 .brand {
   align-items: center;
-  color: #263d3d;
+  color: #203839;
   display: inline-flex;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
-  gap: 9px;
+  gap: 10px;
+  letter-spacing: -0.02em;
   margin-right: auto;
   text-decoration: none;
 }
 
-.brand-mark {
-  align-items: center;
-  background: #2f756c;
-  border-radius: 50%;
-  color: #fff;
-  display: inline-flex;
-  font-size: 16px;
-  height: 34px;
-  justify-content: center;
-  width: 34px;
+.brand-logo {
+  display: block;
+  height: 36px;
+  width: auto;
 }
 
 nav {
@@ -83,6 +78,10 @@ nav {
     gap: 8px;
     height: 64px;
     padding: 0 16px;
+  }
+
+  .brand span {
+    display: none;
   }
 
   nav a,

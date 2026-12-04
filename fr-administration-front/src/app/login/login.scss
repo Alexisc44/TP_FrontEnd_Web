@@ -24,25 +24,20 @@
 
 .login-brand {
   align-items: center;
-  color: #263d3d;
+  color: #203839;
   display: inline-flex;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   gap: 10px;
   justify-self: center;
+  letter-spacing: -0.02em;
   margin-bottom: 4px;
 }
 
-.brand-mark {
-  align-items: center;
-  background: #2f756c;
-  border-radius: 9px;
-  color: #fff;
-  display: inline-flex;
-  font-size: 15px;
-  height: 32px;
-  justify-content: center;
-  width: 32px;
+.brand-logo {
+  display: block;
+  height: 36px;
+  width: auto;
 }
 
 .login-header {
