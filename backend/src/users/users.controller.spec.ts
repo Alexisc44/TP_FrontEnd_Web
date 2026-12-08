@@ -13,6 +13,7 @@ describe('UsersController', () => {
       getAll: jest.fn(),
       getById: jest.fn(),
       create: jest.fn(),
+      update: jest.fn(),
     };
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UsersController],
@@ -75,7 +76,53 @@ describe('UsersController', () => {
         password: 'password',
       });
       jest.spyOn(service, 'getById').mockResolvedValue(expected);
-      expect(await controller.getById('1')).toEqual(expected);
+      expect(await controller.getById('1', { user: { username: 1 } })).toEqual({
+        id: 1,
+        firstname: 'John',
+        lastname: 'Doe',
+        age: 23,
+      });
+    });
+
+    it('does not return another user profile', async () => {
+      await expect(
+        controller.getById('2', { user: { username: 1 } }),
+      ).rejects.toThrow('You can only access your own profile');
+      expect(service.getById).not.toHaveBeenCalled();
+    });
+
+    it('updates the authenticated user and returns no password', async () => {
+      const expected = Object.assign(new User(1, 'Doe', 'Jane', 24, ''), {
+        password: 'hashed-password',
+      });
+      jest.spyOn(service, 'update').mockResolvedValue(expected);
+
+      await expect(controller.update(
+        { firstname: 'Jane', lastname: 'Doe', age: 24, password: 'secret' },
+        '1',
+        { user: { username: 1 } },
+      )).resolves.toEqual({
+        id: 1,
+        firstname: 'Jane',
+        lastname: 'Doe',
+        age: 24,
+      });
+      expect(service.update).toHaveBeenCalledWith(
+        1,
+        'Doe',
+        'Jane',
+        24,
+        expect.stringMatching(/^\$2[aby]\$/),
+      );
+    });
+
+    it('does not update another user profile', async () => {
+      await expect(controller.update(
+        { firstname: 'Jane', lastname: 'Doe', age: 24, password: 'secret' },
+        '2',
+        { user: { username: 1 } },
+      )).rejects.toThrow('You can only access your own profile');
+      expect(service.update).not.toHaveBeenCalled();
     });
   });
 });

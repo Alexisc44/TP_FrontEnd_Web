@@ -1,0 +1,109 @@
+<main class="profile-page">
+  <section class="profile-card" aria-labelledby="profile-title">
+    <h1 id="profile-title">Mon profil</h1>
+
+    <p *ngIf="isLoading" class="status-message">Chargement du profil…</p>
+    <p *ngIf="errorMessage" class="error-message" role="alert">{{ errorMessage }}</p>
+    <p *ngIf="successMessage" class="success-message" role="status">{{ successMessage }}</p>
+
+    <form *ngIf="profileLoaded" (ngSubmit)="saveProfile()">
+      <dl>
+      <div>
+        <dt>Prénom</dt>
+        <dd *ngIf="!isEditing">{{ profile.firstname }}</dd>
+        <dd *ngIf="isEditing">
+          <input
+            type="text"
+            [(ngModel)]="profile.firstname"
+            [ngModelOptions]="{ standalone: true }"
+            required
+            aria-label="Prénom"
+          />
+        </dd>
+      </div>
+      <div>
+        <dt>Nom</dt>
+        <dd *ngIf="!isEditing">{{ profile.lastname }}</dd>
+        <dd *ngIf="isEditing">
+          <input
+            type="text"
+            [(ngModel)]="profile.lastname"
+            [ngModelOptions]="{ standalone: true }"
+            required
+            aria-label="Nom"
+          />
+        </dd>
+      </div>
+      <div>
+        <dt>Âge</dt>
+        <dd *ngIf="!isEditing">{{ profile.age }}</dd>
+        <dd *ngIf="isEditing">
+          <input
+            type="number"
+            min="0"
+            step="1"
+            [(ngModel)]="profile.age"
+            [ngModelOptions]="{ standalone: true }"
+            required
+            aria-label="Âge"
+          />
+        </dd>
+      </div>
+      <div *ngIf="!isEditing">
+        <dt>Mot de passe</dt>
+        <dd>
+          <input
+            type="password"
+            value="••••••••"
+            readonly
+            autocomplete="off"
+            aria-label="Mot de passe masqué"
+          />
+        </dd>
+      </div>
+      <div *ngIf="isEditing">
+        <dt>Nouveau mot de passe</dt>
+        <dd>
+          <input
+            type="password"
+            [(ngModel)]="newPassword"
+            [ngModelOptions]="{ standalone: true }"
+            autocomplete="new-password"
+            required
+            aria-label="Nouveau mot de passe"
+          />
+        </dd>
+      </div>
+      <div *ngIf="isEditing">
+        <dt>Confirmer le mot de passe</dt>
+        <dd>
+          <input
+            type="password"
+            [(ngModel)]="confirmPassword"
+            [ngModelOptions]="{ standalone: true }"
+            autocomplete="new-password"
+            required
+            aria-label="Confirmer le mot de passe"
+            [attr.aria-invalid]="passwordMismatch"
+          />
+        </dd>
+      </div>
+      </dl>
+
+      <p *ngIf="passwordMismatch" class="password-error" role="alert">
+        Les deux mots de passe doivent être identiques.
+      </p>
+      <div class="profile-actions">
+        <button *ngIf="!isEditing" class="edit-button" type="button" (click)="startEditing()">
+          Modifier les infos
+        </button>
+        <button *ngIf="isEditing" class="edit-button" type="submit" [disabled]="isSaving || passwordMismatch">
+          {{ isSaving ? 'Enregistrement…' : 'Enregistrer' }}
+        </button>
+        <button *ngIf="isEditing" class="cancel-button" type="button" (click)="cancelEditing()" [disabled]="isSaving">
+          Annuler
+        </button>
+      </div>
+    </form>
+  </section>
+</main>

@@ -1,0 +1,174 @@
+.profile-page {
+  align-items: center;
+  background: #f5f6f2;
+  box-sizing: border-box;
+  color: #233a3b;
+  display: flex;
+  font-family: 'Inter', system-ui, sans-serif;
+  justify-content: center;
+  min-height: calc(100vh - 70px);
+  padding: 25px;
+}
+
+.profile-card {
+  background: #fff;
+  border: 1px solid #e6eae4;
+  border-top: 4px solid #5ca695;
+  border-radius: 15px;
+  box-sizing: border-box;
+  display: grid;
+  gap: 15px;
+  max-width: 390px;
+  padding: 35px 30px;
+  width: 100%;
+
+  form {
+    display: grid;
+    gap: 15px;
+  }
+
+  h1 {
+    color: #2f756c;
+    font-size: 24px;
+    font-weight: 600;
+    margin: 0;
+    text-align: center;
+  }
+
+  dl {
+    display: grid;
+    gap: 15px;
+    margin: 0;
+    padding-top: 5px;
+  }
+
+  dl div {
+    border-bottom: 1px solid #e6eae4;
+    padding-bottom: 12px;
+  }
+
+  dt {
+    color: #4f857b;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  dd {
+    color: #233a3b;
+    font-size: 14px;
+    margin: 6px 0 0;
+  }
+
+  input[type='password'][readonly] {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    outline: none;
+    padding: 0;
+  }
+
+  input:not([readonly]) {
+    background: #fff;
+    border: 1px solid #dce3dd;
+    border-radius: 8px;
+    box-sizing: border-box;
+    color: #233a3b;
+    font: inherit;
+    padding: 10px;
+    width: 100%;
+
+    &:focus {
+      border-color: #2f756c;
+      box-shadow: 0 0 0 3px rgba(47, 117, 108, 0.14);
+      outline: none;
+    }
+  }
+}
+
+.password-error {
+  color: #a52e2e;
+  font-size: 13px;
+  margin: 0;
+  text-align: center;
+}
+
+.error-message {
+  color: #a52e2e;
+  font-size: 14px;
+  margin: 0;
+  text-align: center;
+}
+
+.success-message {
+  color: #2f756c;
+  font-size: 14px;
+  margin: 0;
+  text-align: center;
+}
+
+.status-message {
+  color: #687b78;
+  font-size: 14px;
+  margin: 0;
+  text-align: center;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.edit-button {
+  background: #2f756c;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 15px;
+  transition: background 150ms;
+  width: 100%;
+
+  &:hover {
+    background: #245d56;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.cancel-button {
+  background: #fff;
+  border: 1px solid #dce3dd;
+  border-radius: 10px;
+  color: #52635f;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 15px;
+
+  &:hover {
+    background: #f5f8f5;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+@media (max-width: 520px) {
+  .profile-card {
+    padding: 30px 25px;
+  }
+
+  .profile-actions {
+    flex-direction: column;
+  }
+}

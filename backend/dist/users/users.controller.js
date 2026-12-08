@@ -50,6 +50,7 @@ const common_1 = require("@nestjs/common");
 const users_service_1 = require("./users.service");
 const swagger_1 = require("@nestjs/swagger");
 const user_input_1 = require("./user.input");
+const passport_1 = require("@nestjs/passport");
 const bcrypt = __importStar(require("bcrypt"));
 let UsersController = class UsersController {
     service;
@@ -79,22 +80,24 @@ let UsersController = class UsersController {
         const hash = await bcrypt.hash(input.password, saltOrRounds);
         return await this.service.create(input.lastname, input.firstname, +input.age, hash);
     }
-    async getById(parameter) {
+    async getById(parameter, request) {
         const userId = +parameter;
         if (isNaN(userId) || userId <= 0) {
             throw new common_1.NotFoundException(`Invalid user ID: ${parameter}`);
         }
+        this.ensureOwnUser(request, userId);
         const user = await this.service.getById(userId);
         if (user === undefined) {
             throw new common_1.NotFoundException(`User with ID ${userId} not found`);
         }
-        return user;
+        return this.toProfile(user);
     }
-    async update(input, param) {
+    async update(input, param, request) {
         const userId = +param;
         if (isNaN(userId) || userId <= 0) {
             throw new common_1.NotFoundException(`Invalid user ID: ${param}`);
         }
+        this.ensureOwnUser(request, userId);
         if (!input.firstname || input.firstname.trim() === '') {
             throw new common_1.BadRequestException('Firstname cannot be empty');
         }
@@ -113,7 +116,7 @@ let UsersController = class UsersController {
         if (user === undefined) {
             throw new common_1.NotFoundException(`User with ID ${userId} not found`);
         }
-        return user;
+        return this.toProfile(user);
     }
     async delete(parameter) {
         const userId = +parameter;
@@ -136,6 +139,23 @@ let UsersController = class UsersController {
             throw new common_1.NotFoundException(`Roles for user ${userId} not found`);
         }
         return roles;
+    }
+    ensureOwnUser(request, requestedUserId) {
+        const authenticatedUserId = Number(request.user?.username);
+        if (!Number.isInteger(authenticatedUserId) || authenticatedUserId <= 0) {
+            throw new common_1.UnauthorizedException('Invalid user in access token');
+        }
+        if (authenticatedUserId !== requestedUserId) {
+            throw new common_1.ForbiddenException('You can only access your own profile');
+        }
+    }
+    toProfile(user) {
+        return {
+            id: user.id,
+            firstname: user.firstname,
+            lastname: user.lastname,
+            age: user.age,
+        };
     }
 };
 exports.UsersController = UsersController;
@@ -172,10 +192,12 @@ __decorate([
         description: 'Successfully retrieved the user.'
     }),
     (0, swagger_1.ApiNotFoundResponse)({ description: 'User not found.' }),
+    (0, common_1.UseGuards)((0, passport_1.AuthGuard)('jwt')),
     (0, common_1.Get)(':id'),
     __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], UsersController.prototype, "getById", null);
 __decorate([
@@ -183,11 +205,13 @@ __decorate([
         description: 'The user has been successfully updated.'
     }),
     (0, swagger_1.ApiNotFoundResponse)({ description: 'User not found.' }),
+    (0, common_1.UseGuards)((0, passport_1.AuthGuard)('jwt')),
     (0, common_1.Put)(':id'),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Param)('id')),
+    __param(2, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [user_input_1.UserInput, String]),
+    __metadata("design:paramtypes", [user_input_1.UserInput, String, Object]),
     __metadata("design:returntype", Promise)
 ], UsersController.prototype, "update", null);
 __decorate([

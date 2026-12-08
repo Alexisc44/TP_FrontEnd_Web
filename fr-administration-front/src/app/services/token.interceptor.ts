@@ -43,7 +43,7 @@ export class TokenHttpInterceptor implements HttpInterceptor {
             if(error instanceof HttpErrorResponse){
                 if (error.status === 401){
                     //Redirection pour que l'utilisateur se reconnecte
-                    this.router.navigateByUrl('/login');
+                    this.router.navigateByUrl('/');
                 }
             }
         }

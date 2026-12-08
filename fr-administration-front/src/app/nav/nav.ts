@@ -19,6 +19,10 @@ export class Nav {
     this.isLogged = this.tokenStorageService.isLoggedState;
   }
 
+  toggleProfile(): void {
+    this.router.navigate(['/profile']);
+  }
+
   logout(): void {
     this.tokenStorageService.clear();
     this.router.navigateByUrl('/');

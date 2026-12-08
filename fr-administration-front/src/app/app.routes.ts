@@ -3,9 +3,11 @@ import { UsersList } from './users-list/users-list';
 import { Login } from './login/login';
 import { authGuard } from './guards/auth-guard';
 import { Home } from './home/home';
+import { Profile } from './profile/profile';
 
 export const routes: Routes = [
   { path: 'users', component: UsersList, canActivate: [authGuard] },
   { path: 'home', component: Home, canActivate: [authGuard] },
+  { path: 'profile', component: Profile, canActivate: [authGuard] },
   { path: '', component: Login },
 ];

@@ -1,4 +1,18 @@
-import { Controller, Get, Body, Post, Param, NotFoundException, Put, Delete, UseGuards, BadRequestException } from '@nestjs/common';
+import {
+    BadRequestException,
+    Body,
+    Controller,
+    Delete,
+    ForbiddenException,
+    Get,
+    NotFoundException,
+    Param,
+    Post,
+    Put,
+    Request,
+    UnauthorizedException,
+    UseGuards,
+} from '@nestjs/common';
 import { User } from './user.entity';
 import { UsersService } from './users.service';
 import {
@@ -63,34 +77,38 @@ export class UsersController {
     description: 'Successfully retrieved the user.'
 })
 @ApiNotFoundResponse({ description: 'User not found.' })
+@UseGuards(AuthGuard('jwt'))
 @Get(':id')
-    async getById(@Param('id') parameter : string): Promise<User> {
+    async getById(@Param('id') parameter : string, @Request() request: any): Promise<Pick<User, 'id' | 'firstname' | 'lastname' | 'age'>> {
         const userId = +parameter;
         
         if (isNaN(userId) || userId <= 0) {
             throw new NotFoundException(`Invalid user ID: ${parameter}`);
         }
 
+        this.ensureOwnUser(request, userId);
         const user = await this.service.getById(userId);
 
         if (user === undefined){
                 throw new NotFoundException(`User with ID ${userId} not found`);
             }
 
-        return user;
+        return this.toProfile(user);
     }
 
 @ApiOkResponse({
     description: 'The user has been successfully updated.'
 })
 @ApiNotFoundResponse({ description: 'User not found.' })
+@UseGuards(AuthGuard('jwt'))
 @Put(':id')
-    async update(@Body() input : UserInput, @Param('id') param : string) : Promise<User> {
+    async update(@Body() input : UserInput, @Param('id') param : string, @Request() request: any) : Promise<Pick<User, 'id' | 'firstname' | 'lastname' | 'age'>> {
         const userId = +param;
         
         if (isNaN(userId) || userId <= 0) {
             throw new NotFoundException(`Invalid user ID: ${param}`);
         }
+        this.ensureOwnUser(request, userId);
         if (!input.firstname || input.firstname.trim() === '') {
             throw new BadRequestException('Firstname cannot be empty');
         }
@@ -112,7 +130,7 @@ export class UsersController {
                 throw new NotFoundException(`User with ID ${userId} not found`);
             }
 
-        return user;
+        return this.toProfile(user);
     }
 
 @ApiOkResponse({
@@ -155,5 +173,24 @@ export class UsersController {
 
             return roles;
         }
+
+    private ensureOwnUser(request: any, requestedUserId: number): void {
+        const authenticatedUserId = Number(request.user?.username);
+        if (!Number.isInteger(authenticatedUserId) || authenticatedUserId <= 0) {
+            throw new UnauthorizedException('Invalid user in access token');
+        }
+        if (authenticatedUserId !== requestedUserId) {
+            throw new ForbiddenException('You can only access your own profile');
+        }
+    }
+
+    private toProfile(user: User): Pick<User, 'id' | 'firstname' | 'lastname' | 'age'> {
+        return {
+            id: user.id,
+            firstname: user.firstname,
+            lastname: user.lastname,
+            age: user.age,
+        };
+    }
 
 }
