@@ -24,7 +24,7 @@ exports.AuthModule = AuthModule = __decorate([
         imports: [users_module_1.UsersModule, passport_1.PassportModule,
             jwt_1.JwtModule.register({
                 secret: constants_1.jwtConstants.secret,
-                signOptions: { expiresIn: '60s' },
+                signOptions: { expiresIn: '24h' },
             })
         ],
         providers: [auth_service_1.AuthService, local_strategy_1.LocalStrategy, jwt_strategy_1.JwtStrategy],

@@ -1,25 +1,85 @@
-<table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
+<main class="associations_page">
+  <div class="container">
+    <header class="page_header">
+      <div>
+        <p class="label"><span class="dot"></span> ESPACE PERSONNEL</p>
+        <h1>Mes associations</h1>
+      </div>
 
-    <ng-container matColumnDef="id">
-      <th mat-header-cell *matHeaderCellDef> id </th>
-      <td mat-cell *matCellDef="let user"> {{user.id}} </td>
-    </ng-container>
+      @if (!isLoading()) {
+        <span class="count">
+          {{ associations().length }} {{ associations().length > 1 ? 'associations' : 'association' }}
+        </span>
+      }
+    </header>
 
-    <ng-container matColumnDef="lastname">
-      <th mat-header-cell *matHeaderCellDef> Lastname </th>
-      <td mat-cell *matCellDef="let user"> {{user.lastname}} </td>
-    </ng-container>
-  
-    <ng-container matColumnDef="firstname">
-      <th mat-header-cell *matHeaderCellDef> Firstname </th>
-      <td mat-cell *matCellDef="let user"> {{user.firstname}} </td>
-    </ng-container>
-  
-    <ng-container matColumnDef="age">
-      <th mat-header-cell *matHeaderCellDef> Age </th>
-      <td mat-cell *matCellDef="let user"> {{user.age}} </td>
-    </ng-container>
-  
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-</table>
+    @if (isLoading()) {
+      <section class="state_card">
+        <span class="loading_dot"></span>
+        <p>Chargement des associations…</p>
+      </section>
+    } 
+    @else if (errorMessage()) {
+      <section class="state_card error_card">
+        <p>{{ errorMessage() }}</p>
+        <button type="button" (click)="loadAssociations()">Réessayer</button>
+      </section>
+    } 
+    @else if (associations().length === 0) {
+      <section class="state_card">
+        <h2>Aucune association</h2>
+        <p>Vous ne faites partie d’aucune association pour le moment.</p>
+      </section>
+    } 
+    @else {
+      <section class="list">
+        @for (association of associations(); track association.id) {
+          <article class="card">
+            <button
+              class="card_button"
+              type="button"
+              (click)="toggleAssociation(association.id)">
+              <span class="mark">{{ association.name.charAt(0).toUpperCase() }}</span>
+
+              <span class="title">
+                <h3 class="title_name">{{ association.name }}</h3>
+                <p class="members_count">
+                  {{ association.members.length }}
+                  {{ association.members.length > 1 ? 'membres' : 'membre' }}
+                </p>
+              </span>
+
+              <span class="chevron">
+                >
+              </span>
+            </button>
+
+            @if (selectedAssociationId() === association.id) {
+              <div class="members">
+                @if (association.members.length === 0) {
+                  <p class="no_members">Aucun membre à afficher.</p>
+                } @else {
+                  @for (member of association.members; track member.firstname + member.name) {
+                    <div class="member_row">
+                      <span class="avatar">
+                        {{ member.firstname.charAt(0).toUpperCase() }}{{ member.name.charAt(0).toUpperCase() }}
+                      </span>
+
+                      <div class="member_name">
+                        <strong>{{ member.firstname }} {{ member.name }}</strong>
+                      </div>
+
+                      <span class="role" [class.no_role]="!member.role">
+                        {{ member.role || 'Membre' }}
+                      </span>
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </article>
+        }
+      </section>
+    }
+  </div>
+</main>

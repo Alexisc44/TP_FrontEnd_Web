@@ -1,32 +1,47 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
+import { JwtHelperService } from '@auth0/angular-jwt';
 const TOKEN_KEY = 'token';
 const USERNAME_KEY = 'username';
-const IS_LOGGED_IN = 'isLoggedIn';
 const IS_LOGGED = 'true';
 @Injectable({
   providedIn: 'root'
 })
 export class TokenStorageService {
-  private readonly loggedInState = signal(this.isLogged());
-  public readonly loggedIn = this.loggedInState.asReadonly();
-
+  private jwtHelper = new JwtHelperService();
   public clear(): void {
-    localStorage.clear();
-    this.loggedInState.set(false);
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USERNAME_KEY);
   }
+  
   public save(token: string): void {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USERNAME_KEY );
-    localStorage.removeItem(IS_LOGGED_IN);
     localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem(IS_LOGGED_IN, IS_LOGGED);
-    this.loggedInState.set(true);
   }
   public getToken(): string {
     const token = localStorage.getItem(TOKEN_KEY);
     return token === null ? '' : token;
   }
   public isLogged(): boolean {
-    return (Boolean)(localStorage.getItem(IS_LOGGED_IN));
+    return Boolean(this.getToken()) && !this.isTokenExpired(this.getToken());
   }
+
+  public isTokenExpired(token: string): boolean {
+    return this.jwtHelper.isTokenExpired(token);
+  }
+
+  public getUserId(): number | null {
+    const token = this.getToken();
+    if (!this.isLogged()) {
+      return null;
+    }
+    try {
+      const decoded = this.jwtHelper.decodeToken(token);
+      const userId = Number(decoded.username);
+      return Number.isFinite(userId) ? userId : null;
+    } catch {
+      return null;
+    }
+  }
+
 }

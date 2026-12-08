@@ -1,0 +1,254 @@
+@use 'sass:color';
+
+$page_bg: #f5f6f2;
+$text_dark: #233a3b;
+$text: #687b78;
+$primary: #2f756c;
+$primary_s: #edf4ef;
+$border: #e4e9e3;
+$border_s: #edf0ec;
+$white: #fff;
+
+$container_width: 780px;
+
+.associations_page {
+  background: $page_bg;
+  color: $text_dark;
+  font-family: 'Inter', system-ui, sans-serif;
+  min-height: calc(100vh - 70px);
+  padding: 40px 20px 60px;
+}
+
+.container {
+  margin: 0 auto;
+  max-width: $container_width;
+}
+
+.page_header {
+  align-items: flex-end;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+
+  h1 {
+    color: #203839;
+    font-size: clamp(30px, 4vw, 40px);
+    letter-spacing: -0.04em;
+    margin: 10px 0 0;
+  }
+}
+
+.label {
+  align-items: center;
+  color: #4f857b;
+  display: inline-flex;
+  font-size: 10px;
+  font-weight: 700;
+  gap: 10px;
+  letter-spacing: 0.13em;
+  margin: 0;
+
+  .dot {
+    background: #5ca695;
+    border-radius: 50%;
+    height: 5px;
+    width: 5px;
+  }
+}
+
+.count {
+  background: $primary_s;
+  border-radius: 50%;
+  color: #4f857b;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 5px;
+  padding: 5px 10px;
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+}
+
+.card {
+  background: $white;
+  border: 1px solid $border;
+  border-radius: 15px;
+  overflow: hidden;
+  transition: border-color 150ms, box-shadow 150ms;
+
+  &:has(.members) {
+    border-color: #bfd3c7;
+    box-shadow: 0 10px 30px rgba(35, 58, 59, 0.05);
+  }
+}
+
+.card_button {
+  align-items: center;
+  background: $white;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  min-height: 80px;
+  padding: 15px;
+  text-align: left;
+  width: 100%;
+
+  &:hover {
+    background: #fafbfa;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: -3px;
+  }
+}
+
+.mark,
+.avatar,
+.empty_icon {
+  align-items: center;
+  background: #e5f1ea;
+  border-radius: 10px;
+  color: $primary;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-weight: 700;
+  justify-content: center;
+}
+
+.mark {
+  font-size: 15px;
+  height: 50px;
+  width: 50px;
+}
+
+.title {
+  display: grid;
+  gap: 5px;
+  margin-left: 15px;
+
+  .title_name {
+    color: #263d3d;
+    font-size: 15px;
+    margin-bottom: 5px;
+    margin-top: 5px;
+  }
+
+  .members_count {
+    color: #899894;
+    font-size: 12px;
+    margin-bottom: 2px;
+    margin-top: 2px;
+  }
+}
+
+.chevron {
+  color: #7d918b;
+  font-size: 25px;
+  line-height: 1;
+  margin-left: auto;
+  transform: rotate(90deg);
+  transition: transform 180ms;
+
+  &.open {
+    transform: rotate(-90deg);
+  }
+}
+
+.members {
+  border-top: 1px solid $border_s;
+  padding: 5px 15px 10px;
+}
+
+.member_row {
+  align-items: center;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 35px minmax(0, 1fr) auto;
+  min-height: 60px;
+
+  & + & {
+    border-top: 1px solid #f0f2ef;
+  }
+}
+
+.avatar {
+  border-radius: 50%;
+  font-size: 10px;
+  height: 35px;
+  width: 35px;
+}
+
+.member_name strong {
+  color: #304542;
+  font-size: 13px;
+}
+
+.role {
+  background: $primary_s;
+  border-radius: 50%;
+  color: #3d756b;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 5px 10px;
+
+  &.no_role {
+    background: #f2f4f1;
+    color: #7b8985;
+  }
+}
+
+.no_members {
+  color: #7c8c87;
+  font-size: 13px;
+  margin: 20px 0;
+}
+
+.state_card {
+  align-items: center;
+  background: $white;
+  border: 1px solid $border;
+  border-radius: 15px;
+  display: flex;
+  justify-content: center;
+  min-height: 180px;
+  color: $text;
+  flex-direction: column;
+  text-align: center;
+
+  h2 {
+    color: #263d3d;
+    font-size: 15px;
+    margin: 15px 0 5px;
+  }
+
+  p {
+    font-size: 13px;
+    margin: 5px 0;
+  }
+}
+
+
+
+.loading_dot {
+  background: #79a99f;
+  border-radius: 50%;
+  height: 10px;
+  width: 10px;
+}
+
+.error_card button {
+  background: $primary;
+  border: 0;
+  border-radius: 5px;
+  color: $white;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  margin-top: 10px;
+  padding: 10px 15px;
+}
