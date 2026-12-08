@@ -38,16 +38,16 @@ export class UsersController {
     description: 'Successfully retrieved the list of all users.'
 })
 @Get('all')
-    async getAll(): Promise<User[]> {
-        return await this.service.getAll();
+    async getAll(): Promise<Pick<User, 'id' | 'firstname' | 'lastname' | 'age'>[]> {
+        return (await this.service.getAll()).map((user) => this.toProfile(user));
     }
 
 @ApiOkResponse({
     description: 'Successfully retrieved the list of all users.'
 })
 @Get()
-    async getAll2(): Promise<User[]> {
-        return await this.service.getAll();
+    async getAll2(): Promise<Pick<User, 'id' | 'firstname' | 'lastname' | 'age'>[]> {
+        return (await this.service.getAll()).map((user) => this.toProfile(user));
     }
 
 

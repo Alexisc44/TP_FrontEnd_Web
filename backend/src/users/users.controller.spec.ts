@@ -66,7 +66,9 @@ describe('UsersController', () => {
         }),
       ];
       jest.spyOn(service, 'getAll').mockResolvedValue(expected);
-      expect(await controller.getAll()).toBe(expected);
+      expect(await controller.getAll()).toEqual([
+        { id: 1, firstname: 'John', lastname: 'Doe', age: 23 },
+      ]);
     });
   });
 

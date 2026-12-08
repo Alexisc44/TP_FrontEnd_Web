@@ -89,7 +89,7 @@ export class AssociationsService {
                 ),
         );
 
-        return new AssociationsDTO(association.name, members);
+        return new AssociationsDTO(association.id, association.name, members);
     }
         
     async create(assoId: number, idUsers: number[], name: string): Promise<Association> {

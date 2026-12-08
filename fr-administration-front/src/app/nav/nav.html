@@ -11,6 +11,51 @@
       </a>
       <a routerLink="/users" routerLinkActive="active">Membres</a>
     </nav>
+    <div class="nav-search">
+      <label class="search-field">
+        <span aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          placeholder="Rechercher…"
+          aria-label="Rechercher un utilisateur ou une association"
+          [value]="searchTerm()"
+          (input)="updateSearch($event)"
+        />
+      </label>
+
+      @if (searchTerm().trim()) {
+        <div class="search-results">
+          @if (isLoading()) {
+            <p class="search-message" role="status">Recherche…</p>
+          } @else if (errorMessage()) {
+            <p class="search-message search-error" role="alert">{{ errorMessage() }}</p>
+          } @else {
+            <section aria-label="Associations correspondantes">
+              <h2>Associations</h2>
+              @for (association of filteredAssociations(); track association.id) {
+                <article class="search-result">
+                  <span>{{ association.name }}</span>
+                  <small>ID {{ association.id }}</small>
+                </article>
+              } @empty {
+                <p class="search-empty">Aucune association.</p>
+              }
+            </section>
+            <section aria-label="Utilisateurs correspondants">
+              <h2>Utilisateurs</h2>
+              @for (user of filteredUsers(); track user.id) {
+                <article class="search-result">
+                  <span>{{ user.firstname }} {{ user.lastname }}</span>
+                  <small>ID {{ user.id }}</small>
+                </article>
+              } @empty {
+                <p class="search-empty">Aucun utilisateur.</p>
+              }
+            </section>
+          }
+        </div>
+      }
+    </div>
     <button class="profile-button" type="button" (click)="toggleProfile()">Profil</button>
     <button class="logout-button" type="button" (click)="logout()">Déconnexion</button>
   </div>

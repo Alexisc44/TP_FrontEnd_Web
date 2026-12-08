@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Role } from '../role/role.entity';
+import { Minute } from '../minutes/minute.entity';
 import { UsersService } from '../users/users.service';
 import { Association } from './association.entity';
 import { AssociationsService } from './associations.service';
@@ -58,6 +59,10 @@ describe('AssociationsService', () => {
           provide: getRepositoryToken(Role),
           useValue: rolesRepository as unknown as Repository<Role>,
         },
+        {
+          provide: getRepositoryToken(Minute),
+          useValue: {},
+        },
       ],
     }).compile();
 
@@ -71,6 +76,7 @@ describe('AssociationsService', () => {
   it('returns member details and roles without exposing user passwords', async () => {
     await expect(service.getAllDTO()).resolves.toEqual([
       {
+        id: 1,
         name: 'Chess Club',
         members: [
           {
