@@ -10,13 +10,13 @@ import { TokenStorageService } from '../services/token-storage.service';
   templateUrl: './nav.html',
 })
 export class Nav {
+  readonly isLogged;
+
   constructor(
     private tokenStorageService: TokenStorageService,
     private router: Router,
-  ) {}
-
-  get isLogged(): boolean {
-    return this.tokenStorageService.isLogged();
+  ) {
+    this.isLogged = this.tokenStorageService.isLoggedState;
   }
 
   logout(): void {
