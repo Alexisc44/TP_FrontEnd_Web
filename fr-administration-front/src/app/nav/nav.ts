@@ -1,4 +1,4 @@
-import { Component, Signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { TokenStorageService } from '../services/token-storage.service';
@@ -10,13 +10,13 @@ import { TokenStorageService } from '../services/token-storage.service';
   templateUrl: './nav.html',
 })
 export class Nav {
-  public readonly isLogged: Signal<boolean>;
-
   constructor(
     private tokenStorageService: TokenStorageService,
     private router: Router,
-  ) {
-    this.isLogged = this.tokenStorageService.loggedIn;
+  ) {}
+
+  get isLogged(): boolean {
+    return this.tokenStorageService.isLogged();
   }
 
   logout(): void {
