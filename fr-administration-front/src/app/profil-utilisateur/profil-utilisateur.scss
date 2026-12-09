@@ -1,0 +1,180 @@
+$page_bg: #f5f6f2;
+$text_dark: #233a3b;
+$text: #687b78;
+$primary: #2f756c;
+$primary_s: #edf4ef;
+$border: #e4e9e3;
+$border_s: #edf0ec;
+$white: #fff;
+
+.profil_container {
+  background: $page_bg;
+  color: $text_dark;
+  font-family: 'Inter', system-ui, sans-serif;
+  min-height: calc(100vh - 70px);
+  max-width: none;
+  margin: 0;
+  padding: 40px 20px 60px;
+}
+
+.profil_header,
+.profil_content {
+  max-width: 780px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.profil_header {
+  margin-bottom: 20px;
+
+  h1 {
+    color: #203839;
+    margin: 0 0 8px;
+    font-size: clamp(30px, 4vw, 40px);
+    letter-spacing: -0.04em;
+  }
+
+  p {
+    margin: 0;
+    color: #687b78;
+    font-size: 13px;
+  }
+}
+
+.profil_content {
+  display: grid;
+  gap: 10px;
+}
+
+.user_info,
+.association_list,
+.state_card {
+  background: $white;
+  border: 1px solid $border;
+  border-radius: 15px;
+}
+
+.user_info {
+  padding: 20px;
+
+  h2 {
+    color: #263d3d;
+    margin: 0 0 8px;
+    font-size: 17px;
+  }
+
+  p {
+    color: $text;
+    margin: 0;
+    font-size: 13px;
+  }
+}
+
+.association_list {
+  overflow: hidden;
+
+  h3 {
+    border-bottom: 1px solid $border_s;
+    color: #263d3d;
+    font-size: 15px;
+    margin: 0;
+    padding: 18px 20px;
+  }
+
+  ul {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    align-items: center;
+    background: $white;
+    color: #304542;
+    display: flex;
+    justify-content: space-between;
+    min-height: 60px;
+    padding: 12px 20px;
+
+    & + li {
+      border-top: 1px solid #f0f2ef;
+    }
+
+    &:hover {
+      background: #fafbfa;
+    }
+  }
+}
+
+.role_badge {
+  flex: 0 0 auto;
+  border-radius: 50px;
+  background: $primary_s;
+  color: #3d756b;
+  padding: 6px 10px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.state_card {
+  box-shadow: 0 8px 24px rgba(35, 58, 59, 0.08);
+  display: flex;
+  min-height: 180px;
+  max-width: 780px;
+  margin: 0 auto;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  color: $text;
+
+  p {
+    font-size: 13px;
+  }
+}
+
+.error_card {
+  color: #a52e2e;
+
+  button {
+    background: $primary;
+    border: 0;
+    border-radius: 10px;
+    color: $white;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    margin-top: 10px;
+    padding: 10px 15px;
+
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: 3px;
+    }
+  }
+}
+
+.loading_dot {
+  width: 10px;
+  height: 10px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: #79a99f;
+}
+
+@media (max-width: 600px) {
+  .profil_container {
+    padding: 25px 12px 40px;
+  }
+
+  .profil_header h1 {
+    font-size: 28px;
+  }
+
+  .association_list li {
+    align-items: flex-start;
+    gap: 10px;
+  }
+}

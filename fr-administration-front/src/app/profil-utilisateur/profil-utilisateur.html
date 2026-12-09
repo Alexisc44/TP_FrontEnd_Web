@@ -1,1 +1,42 @@
-<p>profil-utilisateur works!</p>
+<div class="profil_container">
+    @if (isLoading()) {
+        <section class="state_card">
+            <span class="loading_dot"></span>
+            <p>Chargement des informations de l'utilisateur…</p>
+        </section>
+    } @else if (errorMessage()) {
+        <section class="state_card error_card">
+            <p>{{ errorMessage() }}</p>
+            @if (selectedUserId()) {
+                <button type="button" (click)="loadUser(selectedUserId()!)">
+                  Réessayer
+                </button>
+              }
+        </section>
+    } @else {
+        <div class="profil_header">
+            <h1>Profil de l'utilisateur</h1>
+            <p>Informations sur l'utilisateur et ses associations</p>
+        </div>
+        <div class="profil_content">
+            <div class="user_info">
+                <h2>{{ user()?.firstname }} {{ user()?.lastname }}</h2>
+                <p>Âge: {{ user()?.age }}</p>
+            </div>
+            <div class="association_list">
+                <h3>Associations de {{ user()?.firstname }} {{ user()?.lastname }}</h3>
+                <ul>
+                    @if (!userRole() || userRole().length === 0) {
+                        <li>Aucune association trouvée.</li>
+                    } @else {
+                        @for (role of userRole() ; track role.name + '-' + role.association.name + '-' + role.association.id) {
+                            <li (click)="checkAssociation(role.association.id)">
+                                {{ role.association.name }} <span class="role_badge">{{ role.name }}</span>
+                            </li>
+                        }
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+</div>

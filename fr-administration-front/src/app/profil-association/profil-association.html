@@ -1,0 +1,42 @@
+<div class="profil_container">
+    @if (isLoading()) {
+        <section class="state_card">
+            <span class="loading_dot"></span>
+            <p>Chargement des informations de l'association…</p>
+        </section>
+    } @else if (errorMessage()) {
+        <section class="state_card error_card">
+            <p>{{ errorMessage() }}</p>
+            @if (selectedAssociationId()) {
+                <button type="button" (click)="loadAssociation(selectedAssociationId()!)">
+                  Réessayer
+                </button>
+              }
+        </section>
+    } @else {
+        <div class="profil_header">
+            <h1>Profil de l'association</h1>
+            <p>Informations sur l'association et ses membres</p>
+        </div>
+        <div class="profil_content">
+            <div class="association_info">
+                <h2>{{ association()?.name }}</h2>
+                <!-- <p>{{ association()?.description }}</p> -->
+            </div>
+            <div class="members_list">
+                <h3>Membres</h3>
+                <ul>
+                    @if (!members() || members().length === 0) {
+                        <li>Aucun membre trouvé.</li>
+                    } @else {
+                        @for (member of members() ; track member.name + '-' +member.firstname + '-' + member.age) {
+                            <li (click)="checkProfil(member.id)" style="cursor: pointer;">
+                                {{ member.firstname }} {{ member.name }} <span class="role_badge">{{ member.role }}</span>
+                            </li>
+                        }
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+</div>

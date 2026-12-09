@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Equal, Repository } from 'typeorm';
 import { AssociationsService } from '../associations/associations.service';
@@ -16,11 +16,24 @@ export class RolesService {
   ) {}
 
   async create(name: string, userId: number, associationId: number): Promise<Role> {
+    const existing = await this.repository.findOne({
+      where: {
+        user: { id: userId },
+        association: { id: associationId },
+      },
+    });
+
+    if (existing) {
+      throw new ConflictException(
+        'Cet utilisateur possède déjà un rôle dans cette association',
+      );
+    }
+
     const user = await this.usersService.getById(userId);
     const association = await this.associationsService.getById(associationId);
-    const role = this.repository.create({ name, user, association });
 
-    return await this.repository.save(role);
+    const role = this.repository.create({ name, user, association });
+    return this.repository.save(role);
   }
 
   async getByUserAndAssociation(userId: number, associationId: number): Promise<Role> {

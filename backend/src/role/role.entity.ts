@@ -3,6 +3,7 @@ import { Association } from '../associations/association.entity';
 import { User } from '../users/user.entity';
 
 @Entity()
+@Unique(['user', 'association', 'name'])
 export class Role {
   @PrimaryGeneratedColumn()
   id: number;

@@ -1,8 +1,10 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { ApiHelperService } from '../services/api-helper.service';
 import { TokenStorageService } from '../services/token-storage.service';
+import { Router } from '@angular/router';
 
 interface Member {
+  id: number;
   name: string;
   firstname: string;
   age: number;
@@ -37,6 +39,7 @@ export class UsersList implements OnInit {
   constructor(
     private api: ApiHelperService,
     private tokenStorage: TokenStorageService,
+    private router: Router
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -87,6 +90,14 @@ export class UsersList implements OnInit {
     this.selectedAssociationId.set(
       this.selectedAssociationId() === id ? null : id,
     );
+  }
+
+  checkProfil(id: number): void {
+    this.router.navigate(['/user', id]);
+  }
+
+  checkAssociation(id: number): void {
+    this.router.navigate(['/association', id]);
   }
 
   private getUserIdFromToken(): number | null {

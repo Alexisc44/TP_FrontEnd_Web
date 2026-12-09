@@ -1,8 +1,10 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { ApiHelperService } from '../services/api-helper.service';
 import { TokenStorageService } from '../services/token-storage.service';
+import { ActivatedRoute, Router } from '@angular/router';
 
 interface Member {
+  id: number;
   name: string;
   firstname: string;
   age: number;
@@ -15,90 +17,74 @@ interface Association {
   members: Member[];
 }
 
-interface UserRole {
-  name: string;
-  association: {
-    id: number;
-    name: string;
-  };
-}
-
 @Component({
   selector: 'app-profil-association',
   styleUrl: './profil-association.scss',
   templateUrl: './profil-association.html',
 })
-export class ProfilAssociation implements OnInit {
-  associations = signal<Association[]>([]);
+export class ProfilAssociation implements OnInit, OnDestroy {
+  association = signal<Association | null>(null);
   selectedAssociationId = signal<number | null>(null);
+  members = signal<Member[]>([]);
   isLoading = signal(true);
   errorMessage = signal('');
+  private subscription: any;
 
   constructor(
     private api: ApiHelperService,
     private tokenStorage: TokenStorageService,
+    private route: ActivatedRoute,
+    private router: Router
   ) {}
 
   async ngOnInit(): Promise<void> {
-    await this.loadAssociations();
+    this.subscription = this.route.paramMap.subscribe(params => {
+      const id = params.get('id');
+
+      if (!id) {
+        this.errorMessage.set('Aucune association sélectionnée.');
+        this.isLoading.set(false);
+        return;
+      }
+      else if (isNaN(Number(id))) {
+        this.errorMessage.set('ID invalide.');
+        this.isLoading.set(false);
+        return;
+      }
+      else{
+        this.selectedAssociationId.set(Number(id));
+        this.loadAssociation(Number(id));
+      }
+
+
+    });
   }
 
-  async loadAssociations(): Promise<void> {
+  async loadAssociation(id: number): Promise<void> {
     this.isLoading.set(true);
     this.errorMessage.set('');
 
     try {
-      const userId = this.getUserIdFromToken();
-      if (!userId) {
-        throw new Error('Utilisateur non identifié');
-      }
 
-      const roles = await this.api.get({ endpoint: `/users/${userId}/roles` }) as UserRole[];
-      const uniqueAssociations = new Map<number, string>();
+      const static_association = await (this.api.get({ endpoint: `/associations/${id}` }) || []) as Association; // stockage dans une var static pour pouvoir l'utiliser dans members
+      this.association.set(static_association);
 
-      for (const role of roles) {
-        uniqueAssociations.set(role.association.id, role.association.name);
-      }
+      this.members.set(static_association.members || []);
 
-      const associations = await Promise.all(
-        Array.from(uniqueAssociations.entries()).map(async ([id, name]) => {
-          try {
-            const details = await this.api.get({ endpoint: `/associations/${id}` });
-            return {
-              id,
-              name: details.name || name,
-              members: (details.members || []) as Member[],
-            };
-          } catch {
-            return { id, name, members: [] };
-          }
-        }),
-      );
-
-      this.associations.set(associations);
     } catch (error) {
-      this.errorMessage.set('Impossible de charger vos associations.');
+      this.errorMessage.set('Impossible de charger l\'association.');
     } finally {
       this.isLoading.set(false);
     }
   }
 
-  toggleAssociation(id: number): void {
-    this.selectedAssociationId.set(
-      this.selectedAssociationId() === id ? null : id,
-    );
+  checkProfil(id: number): void {
+    this.router.navigate(['/user', id]);
   }
 
-  private getUserIdFromToken(): number | null {
-    const token = this.tokenStorage.getToken();
-    if (!token) {
-      return null;
-    }
-
-    try {
-      return this.tokenStorage.getUserId();
-    } catch {
-      return null;
+  async ngOnDestroy(): Promise<void> {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
     }
   }
 }

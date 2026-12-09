@@ -49,6 +49,8 @@
                 </p>
               </span>
 
+              <img class="eye" src="assets/eye.png" (click)="checkAssociation(association.id)"/>
+
               <span class="chevron  {{ selectedAssociationId() === association.id ? 'open' : '' }} ">
                 >
               </span>
@@ -60,7 +62,7 @@
                   <p class="no_members">Aucun membre à afficher.</p>
                 } @else {
                   @for (member of association.members; track member.firstname + member.name) {
-                    <div class="member_row">
+                    <div class="member_row" (click)="checkProfil(member.id)" style="cursor: pointer;">
                       <span class="avatar">
                         {{ member.firstname.charAt(0).toUpperCase() }}{{ member.name.charAt(0).toUpperCase() }}
                       </span>

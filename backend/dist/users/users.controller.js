@@ -85,7 +85,6 @@ let UsersController = class UsersController {
         if (isNaN(userId) || userId <= 0) {
             throw new common_1.NotFoundException(`Invalid user ID: ${parameter}`);
         }
-        this.ensureOwnUser(request, userId);
         const user = await this.service.getById(userId);
         if (user === undefined) {
             throw new common_1.NotFoundException(`User with ID ${userId} not found`);

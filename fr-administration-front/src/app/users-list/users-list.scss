@@ -150,6 +150,7 @@ $container_width: 780px;
   color: #7d918b;
   font-size: 25px;
   line-height: 1;
+  margin-left: 8px;
   margin-left: auto;
   transform: rotate(90deg);
   transition: transform 180ms;
@@ -232,8 +233,6 @@ $container_width: 780px;
   }
 }
 
-
-
 .loading_dot {
   background: #79a99f;
   border-radius: 50%;
@@ -251,4 +250,23 @@ $container_width: 780px;
   font-size: 13px;
   margin-top: 10px;
   padding: 10px 15px;
+}
+
+.eye {
+  background: #edf4ef;
+  border: 0;
+  border-radius: 5px;
+  box-sizing: border-box;
+  cursor: pointer;
+  flex: 0 0 35px;
+  height: 35px;
+  margin-left: auto;
+  object-fit: contain;
+  padding: 7px;
+  width: 35px;
+
+  img {
+    height: 20px;
+    width: 20px;
+  }
 }

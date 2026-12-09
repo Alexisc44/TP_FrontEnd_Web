@@ -82,6 +82,7 @@ export class AssociationsService {
         const members = association.users.map(
             (user) =>
                 new Member(
+                    user.id,
                     user.lastname,
                     user.firstname,
                     user.age,
