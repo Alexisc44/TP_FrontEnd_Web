@@ -65,3 +65,4 @@ node_modules/
 */node_modules
 backend/node_modules
 fr-administration-front/node_modules
+dist/

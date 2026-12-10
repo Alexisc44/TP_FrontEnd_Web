@@ -33,7 +33,7 @@
             <section aria-label="Associations correspondantes">
               <h2>Associations</h2>
               @for (association of filteredAssociations(); track association.id) {
-                <article class="search-result">
+                <article class="search-result" (click)="checkAssociation(association.id)" style="cursor: pointer;">
                   <span>{{ association.name }}</span>
                   <small>ID {{ association.id }}</small>
                 </article>
@@ -44,7 +44,7 @@
             <section aria-label="Utilisateurs correspondants">
               <h2>Utilisateurs</h2>
               @for (user of filteredUsers(); track user.id) {
-                <article class="search-result">
+                <article class="search-result" (click)="checkProfil(user.id)" style="cursor: pointer;">
                   <span>{{ user.firstname }} {{ user.lastname }}</span>
                   <small>ID {{ user.id }}</small>
                 </article>

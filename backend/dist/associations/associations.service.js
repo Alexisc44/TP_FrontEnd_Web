@@ -71,7 +71,7 @@ let AssociationsService = class AssociationsService {
             rolesByUser.set(role.user.id, role.name);
         }
         const members = association.users.map((user) => new association_member_1.Member(user.id, user.lastname, user.firstname, user.age, rolesByUser.get(user.id) ?? null));
-        return new association_dto_1.AssociationsDTO(association.name, members);
+        return new association_dto_1.AssociationsDTO(association.id, association.name, members);
     }
     async create(assoId, idUsers, name) {
         let users = [];

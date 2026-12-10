@@ -131,4 +131,12 @@ export class Nav {
     this.tokenStorageService.clear();
     this.router.navigateByUrl('/');
   }
+
+  checkProfil(id: number): void {
+    this.router.navigate(['/user', id]);
+  }
+
+  checkAssociation(id: number): void {
+    this.router.navigate(['/association', id]);
+  }
 }

@@ -58,10 +58,10 @@ let UsersController = class UsersController {
         this.service = service;
     }
     async getAll() {
-        return await this.service.getAll();
+        return (await this.service.getAll()).map((user) => this.toProfile(user));
     }
     async getAll2() {
-        return await this.service.getAll();
+        return (await this.service.getAll()).map((user) => this.toProfile(user));
     }
     async create(input) {
         if (!input.firstname || input.firstname.trim() === '') {
