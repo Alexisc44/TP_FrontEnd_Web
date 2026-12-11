@@ -86,7 +86,6 @@ export class UsersController {
             throw new NotFoundException(`Invalid user ID: ${parameter}`);
         }
 
-        //this.ensureOwnUser(request, userId);
         const user = await this.service.getById(userId);
 
         if (user === undefined){

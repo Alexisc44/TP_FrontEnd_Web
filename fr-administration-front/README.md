@@ -5,8 +5,8 @@
 - [x] Accéder à son profil et mettre à jour ses informations (nom et mot de passe).
 - [x] Lister les utilisateurs.
 - [x] Lister les associations.
-- [ ] Accéder à la fiche d’un utilisateur (informations personnelles et associations dont il est au moins membre).
-- [ ] Accéder à la fiche d’une association (informations, membres et minutes).
+- [x] Accéder à la fiche d’un utilisateur (informations personnelles et associations dont il est au moins membre).
+- [x] Accéder à la fiche d’une association (informations, membres et minutes).
 - [x] Rechercher un utilisateur ou une association par son ID.
 - [ ] Supprimer une association ou un utilisateur.
 - [ ] Ajouter un utilisateur.
