@@ -12,7 +12,7 @@
 - [x] Ajouter un utilisateur.
 - [x] Ajouter une association.
 - [x] Modifier une association (nom et rôles des membres).
-- [ ] Faire le readme
+- [x] Faire le readme
 
 
 
