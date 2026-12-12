@@ -1,13 +1,15 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
+  NotFoundException,
   Param,
   Post,
   Put,
-  NotFoundException,
-  BadRequestException,
+  Request,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiCreatedResponse,
@@ -19,10 +21,12 @@ import { Role } from './role.entity';
 import { RoleInput } from './role.input';
 import { RoleUpdate } from './role.update.dto';
 import { RolesService } from './roles.service';
+import { AuthGuard } from '@nestjs/passport';
 import { User } from '../users/user.entity';
 
 @ApiTags('roles')
 @Controller('roles')
+@UseGuards(AuthGuard('jwt'))
 export class RolesController {
   constructor(private service: RolesService) {}
   
@@ -43,17 +47,16 @@ export class RolesController {
   @Post()
   @ApiCreatedResponse({ description: 'The role has been successfully created.' })
   @ApiNotFoundResponse({ description: 'The user or association was not found.' })
-  async create(@Body() input: RoleInput): Promise<Role> {
-    if (!input.name || input.name.trim() === '') {
-      throw new BadRequestException('Role name cannot be empty');
-    }
+  async create(@Body() input: RoleInput, @Request() request: any): Promise<Role> {
     if (isNaN(+input.idUser) || +input.idUser <= 0) {
       throw new BadRequestException('Invalid user ID');
     }
     if (isNaN(+input.idAssociation) || +input.idAssociation <= 0) {
       throw new BadRequestException('Invalid association ID');
     }
-    return await this.service.create(
+
+    return this.service.createByActor(
+      Number(request.user?.id),
       input.name,
       +input.idUser,
       +input.idAssociation,
@@ -87,6 +90,7 @@ export class RolesController {
     @Body() input: RoleUpdate,
     @Param('userId') userId: string,
     @Param('associationId') associationId: string,
+    @Request() request: any,
   ): Promise<Role> {
     if (isNaN(+userId) || +userId <= 0) {
       throw new BadRequestException('Invalid user ID');
@@ -94,14 +98,13 @@ export class RolesController {
     if (isNaN(+associationId) || +associationId <= 0) {
       throw new BadRequestException('Invalid association ID');
     }
-    if (!input.name || input.name.trim() === '') {
-      throw new BadRequestException('Role name cannot be empty');
-    }
-    const role = await this.service.update(+userId, +associationId, input.name);
-    if (!role) {
-      throw new NotFoundException(`Role not found for user ${userId} and association ${associationId}`);
-    }
-    return role;
+
+    return this.service.updateByActor(
+      Number(request.user?.id),
+      +userId,
+      +associationId,
+      input.name,
+    );
   }
   
 
@@ -111,6 +114,7 @@ export class RolesController {
   async delete(
     @Param('userId') userId: string,
     @Param('associationId') associationId: string,
+    @Request() request: any,
   ): Promise<boolean> {
     if (isNaN(+userId) || +userId <= 0) {
       throw new BadRequestException('Invalid user ID');
@@ -118,11 +122,11 @@ export class RolesController {
     if (isNaN(+associationId) || +associationId <= 0) {
       throw new BadRequestException('Invalid association ID');
     }
-    const result = await this.service.delete(+userId, +associationId);
-    if (!result) {
-      throw new NotFoundException(`Role not found for user ${userId} and association ${associationId}`);
-    }
-    return result;
-  }
 
+    return this.service.deleteByActor(
+      Number(request.user?.id),
+      +userId,
+      +associationId,
+    );
+  }
 }

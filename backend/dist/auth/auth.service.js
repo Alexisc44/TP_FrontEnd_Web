@@ -62,7 +62,7 @@ let AuthService = class AuthService {
         return user;
     }
     async login(user) {
-        const payload = { username: user.id };
+        const payload = { id: user.id, username: user.firstname, lastname: user.lastname, age: user.age };
         return {
             access_token: this.jwtService.sign(payload),
         };

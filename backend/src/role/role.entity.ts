@@ -3,7 +3,7 @@ import { Association } from '../associations/association.entity';
 import { User } from '../users/user.entity';
 
 @Entity()
-@Unique(['user', 'association', 'name'])
+@Unique(['user', 'association'])
 export class Role {
   @PrimaryGeneratedColumn()
   id: number;
@@ -15,8 +15,8 @@ export class Role {
   @JoinColumn({ name: 'userId' })
   user: User;
 
-  @ManyToOne(() => Association, { eager: true})
-  @JoinColumn({ name: 'associationId' })
+  @ManyToOne(() => Association, { eager: true, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'associationId'})
   association: Association;
 
   constructor(id: number, name: string, user: User, association: Association) {

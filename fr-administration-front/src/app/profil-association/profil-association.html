@@ -9,7 +9,7 @@
             <p>{{ errorMessage() }}</p>
             @if (selectedAssociationId()) {
                 <button type="button" (click)="loadAssociation(selectedAssociationId()!)">
-                  Réessayer
+                    Réessayer
                 </button>
               }
         </section>
@@ -23,15 +23,58 @@
                 <h2>{{ association()?.name }}</h2>
                 <!-- <p>{{ association()?.description }}</p> -->
             </div>
+            @if (isAdmin() || isOwner()) {
+                <div class="action_buttons">
+                    @if (isAdmin()) {
+                        <button type="button" (click)="openUpdateNotify.set(true)">
+                            Modifier l'association
+                        </button>
+                    }
+
+                    @if (isOwner()) {
+                        <button type="button" (click)="openDeleteNotify.set(true)">
+                            Supprimer l'association
+                        </button>
+                    }
+
+                    @if (isAdmin()){
+                        <button type="button" (click)="searchUser.set(true)">
+                            Ajouter un membre
+                        </button>
+                    }
+
+                    @if (searchUser()) {
+                        <div class="search_user">
+                            <input type="text" placeholder="Rechercher un utilisateur" [(ngModel)]="searchText" (input)="updateSearchUsers()">
+                            <ul>
+                                @for (user of searchResults(); track user.id) {
+                                    <li (click)="addMember(user.id)">
+                                        {{ user.firstname }} {{ user.lastname }}
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </div>
+            }
             <div class="members_list">
                 <h3>Membres</h3>
                 <ul>
                     @if (!members() || members().length === 0) {
                         <li>Aucun membre trouvé.</li>
                     } @else {
-                        @for (member of members() ; track member.name + '-' +member.firstname + '-' + member.age) {
+                        @for (member of members(); track member.name + '-' + member.firstname + '-' + member.age) {
                             <li (click)="checkProfil(member.id)" style="cursor: pointer;">
-                                {{ member.firstname }} {{ member.name }} <span class="role_badge">{{ member.role }}</span>
+                                {{ member.firstname }} {{ member.name }}
+                                <span class="role_badge">{{ member.role }}</span>
+                                @if(isAdmin()) {
+                                }
+
+                                @if(isAdmin()) {
+                                    <button type="button" (click)="openDeleteMemberNotify.set(true); deleteIdUser.set(member.id); $event.stopPropagation()">
+                                        Supprimer
+                                    </button>
+                                }
                             </li>
                         }
                     }
@@ -40,3 +83,60 @@
         </div>
     }
 </div>
+
+
+@if (openUpdateNotify()) {
+    <div class="pop_up_action">
+        <h2>Voulez-vous vraiment modifier l'association ?</h2>
+        <p>Cette action nécessite une méthode de modification encore à implémenter.</p>
+        <button type="button" (click)="openUpdateNotify.set(false)">Annuler</button>
+        <button type="button"
+                (click)="openUpdateNotify.set(false); canupdateAssociation()">
+            Modifier
+        </button>
+    </div>
+}
+
+@if (openDeleteNotify()) {
+    <div class="pop_up_action">
+        <h2>Voulez-vous vraiment supprimer l'association ?</h2>
+        <p>Cette action est irréversible et supprimera toutes les données associées à l'association.</p>
+        <button type="button" (click)="openDeleteNotify.set(false)">Annuler</button>
+        <button type="button" (click)="deleteAssociation()">Supprimer</button>
+    </div>
+}
+
+
+@if(openDeleteMemberNotify()) {
+    <div class="pop_up_action">
+        <h2>Voulez-vous vraiment supprimer ce membre de l'association ?</h2>
+        <p>Cette action est irréversible et supprimera toutes les données associées à ce membre dans l'association.</p>
+        <button type="button" (click)="openDeleteMemberNotify.set(false); deleteIdUser.set(null)">Annuler</button>
+        <button type="button" (click)="removeMember(deleteIdUser()); openDeleteMemberNotify.set(false)">Supprimer</button>
+    </div>
+}
+
+@if(openRoleNotify()) {
+    <div class="pop_up_action">
+        <h2>Choisir un rôle</h2>
+        <select [(ngModel)]="roleName">
+            <option value="membre">Membre</option>
+            <option value="admin">Admin</option>
+            <option value="president">Président</option>
+            <option value="vice-president">Vice-président</option>
+        </select>
+        <div>
+            <button type="button" (click)="openRoleNotify.set(false); addUserId.set(null)">Annuler</button>
+            <button type="button" (click)="confirmAddMember()">Ajouter</button>
+        </div>
+    </div>
+}
+
+@if (errorMessageAction()) {
+    <div class="error_message">
+        <p>{{ errorMessageAction() }}</p>
+        <button type="button" (click)="errorMessageAction.set(''); openDeleteNotify.set(false)">
+            Fermer
+        </button>
+    </div>
+}

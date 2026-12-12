@@ -140,7 +140,7 @@ let UsersController = class UsersController {
         return roles;
     }
     ensureOwnUser(request, requestedUserId) {
-        const authenticatedUserId = Number(request.user?.username);
+        const authenticatedUserId = Number(request.user?.id);
         if (!Number.isInteger(authenticatedUserId) || authenticatedUserId <= 0) {
             throw new common_1.UnauthorizedException('Invalid user in access token');
         }

@@ -174,7 +174,7 @@ export class UsersController {
         }
 
     private ensureOwnUser(request: any, requestedUserId: number): void {
-        const authenticatedUserId = Number(request.user?.username);
+        const authenticatedUserId = Number(request.user?.id);
         if (!Number.isInteger(authenticatedUserId) || authenticatedUserId <= 0) {
             throw new UnauthorizedException('Invalid user in access token');
         }

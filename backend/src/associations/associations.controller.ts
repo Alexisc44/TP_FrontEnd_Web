@@ -1,4 +1,5 @@
-import { Controller, Get, Body, Post, Param, NotFoundException, Put, Delete, Query } from '@nestjs/common';
+import { Controller, Get, Body, Post, Param, NotFoundException, Put, Delete, Query, Request, UseGuards } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
 import { AssociationsService } from './associations.service';
 import { User } from '../users/user.entity';
 import { AssociationsDTO } from './association.dto';
@@ -16,7 +17,7 @@ import { Minute } from '../minutes/minute.entity';
 export class AssociationsController {
     compteur_id = 1;
     constructor(
-        private service: AssociationsService
+        private service: AssociationsService,
     ) {}
 
 @Get(':id/members')
@@ -123,11 +124,10 @@ async getMinutesByAssociation(@Param('id') parameter: string, @Query('sort') sor
     }
 
 @Put(':id')
-@ApiOkResponse({
-    description: 'The association has been successfully updated.'
-})
+@UseGuards(AuthGuard('jwt'))
+@ApiOkResponse({ description: 'The association has been successfully updated.' })
 @ApiNotFoundResponse({ description: 'Association not found.' })
-    async update(@Body() input : AssociationsInput, @Param('id') param : string) : Promise<AssociationsDTO> {
+    async update(@Body() input : AssociationsInput, @Param('id') param : string, @Request() request: any) : Promise<AssociationsDTO> {
         const assoId = +param;
 
         if (isNaN(assoId) || assoId <= 0) {
@@ -145,33 +145,36 @@ async getMinutesByAssociation(@Param('id') parameter: string, @Query('sort') sor
             }
         }
 
+        await this.service.checkUpdatePermission(Number(request.user?.id), assoId, input.idUsers);
+
         const asso = await this.service.updateDTO(assoId, input.idUsers, input.name);
 
         if (asso === undefined){
-                throw new NotFoundException(`Association with ID ${assoId} not found`);
-            }
+            throw new NotFoundException(`Association with ID ${assoId} not found`);
+        }
 
         return asso;
     }
 
-    @Delete(':id')
-    @ApiOkResponse({
-        description: 'The association has been successfully deleted.'
-    })
+@Delete(':id')
+    @UseGuards(AuthGuard('jwt'))
+    @ApiOkResponse({ description: 'The association has been successfully deleted.' })
     @ApiNotFoundResponse({ description: 'Association not found.' })
-        async delete(@Param('id') parameter : string) : Promise<Boolean> {
-            const assoId = +parameter;
+    async delete(@Param('id') parameter : string, @Request() request: any) : Promise<Boolean> {
+        const assoId = +parameter;
 
-            if (isNaN(assoId) || assoId <= 0) {
-                throw new NotFoundException(`Invalid association ID: ${parameter}`);
-            }
-
-            const user = await this.service.delete(assoId);
-
-            if (user === undefined){
-                    throw new NotFoundException(`Association with ID ${assoId} not found`);
-                }
-
-            return user;
+        if (isNaN(assoId) || assoId <= 0) {
+            throw new NotFoundException(`Invalid association ID: ${parameter}`);
         }
+
+        await this.service.checkDeletePermission(Number(request.user?.id), assoId);
+
+        const deleted = await this.service.delete(assoId);
+
+        if (deleted === undefined){
+            throw new NotFoundException(`Association with ID ${assoId} not found`);
+        }
+
+        return deleted;
+    }
 }

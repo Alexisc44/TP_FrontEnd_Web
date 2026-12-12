@@ -122,6 +122,62 @@ let AssociationsService = class AssociationsService {
             return this.minuteRepository.find({ where: { association: { id: assoId } }, relations: { association: true }, order: { id: order } });
         }
     }
+    normalizeRole(role) {
+        const value = role.trim().toLowerCase();
+        if (value === 'member')
+            return 'membre';
+        if (value === 'président')
+            return 'president';
+        if (value === 'vice-président')
+            return 'vice-president';
+        return value;
+    }
+    async getActorRole(actorId, associationId) {
+        if (!Number.isInteger(actorId) || actorId <= 0) {
+            throw new common_1.UnauthorizedException('Utilisateur non authentifié');
+        }
+        const role = await this.roleRepository.findOne({
+            where: {
+                user: { id: actorId },
+                association: { id: associationId },
+            },
+        });
+        if (!role) {
+            throw new common_1.ForbiddenException('Vous ne faites pas partie de cette association');
+        }
+        const actorRole = this.normalizeRole(role.name);
+        if (actorRole !== 'admin' && actorRole !== 'president' && actorRole !== 'vice-president') {
+            throw new common_1.ForbiddenException('Vous n’avez pas les droits nécessaires');
+        }
+        return actorRole;
+    }
+    async checkUpdatePermission(actorId, associationId, idUsers) {
+        const actorRole = await this.getActorRole(actorId, associationId);
+        const oldAssociation = await this.getById(associationId);
+        const removedIds = oldAssociation.users
+            .map(user => user.id)
+            .filter(userId => !idUsers.includes(userId));
+        if (actorRole !== 'admin') {
+            return;
+        }
+        for (const removedId of removedIds) {
+            const targetRole = await this.roleRepository.findOne({
+                where: {
+                    user: { id: removedId },
+                    association: { id: associationId },
+                },
+            });
+            if (!targetRole || this.normalizeRole(targetRole.name) !== 'membre') {
+                throw new common_1.ForbiddenException('Un administrateur ne peut supprimer que les membres');
+            }
+        }
+    }
+    async checkDeletePermission(actorId, associationId) {
+        const actorRole = await this.getActorRole(actorId, associationId);
+        if (actorRole !== 'president' && actorRole !== 'vice-president') {
+            throw new common_1.ForbiddenException('Seul le président ou le vice-président peut supprimer l’association');
+        }
+    }
 };
 exports.AssociationsService = AssociationsService;
 exports.AssociationsService = AssociationsService = __decorate([

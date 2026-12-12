@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AssociationsController = void 0;
 const common_1 = require("@nestjs/common");
+const passport_1 = require("@nestjs/passport");
 const associations_service_1 = require("./associations.service");
 const swagger_1 = require("@nestjs/swagger");
 const association_input_1 = require("./association.input");
@@ -80,7 +81,7 @@ let AssociationsController = class AssociationsController {
         }
         return asso;
     }
-    async update(input, param) {
+    async update(input, param, request) {
         const assoId = +param;
         if (isNaN(assoId) || assoId <= 0) {
             throw new common_1.NotFoundException(`Invalid association ID: ${param}`);
@@ -96,22 +97,24 @@ let AssociationsController = class AssociationsController {
                 throw new common_1.NotFoundException(`Invalid user ID: ${userId}`);
             }
         }
+        await this.service.checkUpdatePermission(Number(request.user?.id), assoId, input.idUsers);
         const asso = await this.service.updateDTO(assoId, input.idUsers, input.name);
         if (asso === undefined) {
             throw new common_1.NotFoundException(`Association with ID ${assoId} not found`);
         }
         return asso;
     }
-    async delete(parameter) {
+    async delete(parameter, request) {
         const assoId = +parameter;
         if (isNaN(assoId) || assoId <= 0) {
             throw new common_1.NotFoundException(`Invalid association ID: ${parameter}`);
         }
-        const user = await this.service.delete(assoId);
-        if (user === undefined) {
+        await this.service.checkDeletePermission(Number(request.user?.id), assoId);
+        const deleted = await this.service.delete(assoId);
+        if (deleted === undefined) {
             throw new common_1.NotFoundException(`Association with ID ${assoId} not found`);
         }
-        return user;
+        return deleted;
     }
 };
 exports.AssociationsController = AssociationsController;
@@ -181,25 +184,25 @@ __decorate([
 ], AssociationsController.prototype, "getById", null);
 __decorate([
     (0, common_1.Put)(':id'),
-    (0, swagger_1.ApiOkResponse)({
-        description: 'The association has been successfully updated.'
-    }),
+    (0, common_1.UseGuards)((0, passport_1.AuthGuard)('jwt')),
+    (0, swagger_1.ApiOkResponse)({ description: 'The association has been successfully updated.' }),
     (0, swagger_1.ApiNotFoundResponse)({ description: 'Association not found.' }),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Param)('id')),
+    __param(2, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [association_input_1.AssociationsInput, String]),
+    __metadata("design:paramtypes", [association_input_1.AssociationsInput, String, Object]),
     __metadata("design:returntype", Promise)
 ], AssociationsController.prototype, "update", null);
 __decorate([
     (0, common_1.Delete)(':id'),
-    (0, swagger_1.ApiOkResponse)({
-        description: 'The association has been successfully deleted.'
-    }),
+    (0, common_1.UseGuards)((0, passport_1.AuthGuard)('jwt')),
+    (0, swagger_1.ApiOkResponse)({ description: 'The association has been successfully deleted.' }),
     (0, swagger_1.ApiNotFoundResponse)({ description: 'Association not found.' }),
     __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], AssociationsController.prototype, "delete", null);
 exports.AssociationsController = AssociationsController = __decorate([

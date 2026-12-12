@@ -59,7 +59,7 @@ export class TokenStorageService {
 
     try {
       const decoded = this.jwtHelper.decodeToken(token);
-      const userId = Number(decoded.username);
+      const userId = Number(decoded.id);
       return Number.isFinite(userId) ? userId : null;
     } catch {
       return null;

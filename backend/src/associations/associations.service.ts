@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { Association } from './association.entity';
 import { UsersService } from '../users/users.service';
 import { User } from '../users/user.entity';
@@ -154,6 +154,74 @@ export class AssociationsService {
             }
             else{
                 return this.minuteRepository.find({where: {association: {id: assoId}}, relations: {association: true}, order: {id: order}});
+            }
+        }
+
+        normalizeRole(role: string): string {
+            const value = role.trim().toLowerCase();
+    
+            if (value === 'member') return 'membre';
+            if (value === 'président') return 'president';
+            if (value === 'vice-président') return 'vice-president';
+    
+            return value;
+        }
+    
+        async getActorRole(actorId: number, associationId: number): Promise<string> {
+            if (!Number.isInteger(actorId) || actorId <= 0) {
+                throw new UnauthorizedException('Utilisateur non authentifié');
+            }
+    
+            const role = await this.roleRepository.findOne({
+                where: {
+                    user: { id: actorId },
+                    association: { id: associationId },
+                },
+            });
+    
+            if (!role) {
+                throw new ForbiddenException('Vous ne faites pas partie de cette association');
+            }
+    
+            const actorRole = this.normalizeRole(role.name);
+    
+            if (actorRole !== 'admin' && actorRole !== 'president' && actorRole !== 'vice-president') {
+                throw new ForbiddenException('Vous n’avez pas les droits nécessaires');
+            }
+    
+            return actorRole;
+        }
+    
+        async checkUpdatePermission(actorId: number, associationId: number, idUsers: number[]): Promise<void> {
+            const actorRole = await this.getActorRole(actorId, associationId);
+            const oldAssociation = await this.getById(associationId);
+            const removedIds = oldAssociation.users
+                .map(user => user.id)
+                .filter(userId => !idUsers.includes(userId));
+    
+            if (actorRole !== 'admin') {
+                return;
+            }
+    
+            for (const removedId of removedIds) {
+                const targetRole = await this.roleRepository.findOne({
+                    where: {
+                        user: { id: removedId },
+                        association: { id: associationId },
+                    },
+                });
+    
+                if (!targetRole || this.normalizeRole(targetRole.name) !== 'membre') {
+                    throw new ForbiddenException('Un administrateur ne peut supprimer que les membres');
+                }
+            }
+        }
+    
+        async checkDeletePermission(actorId: number, associationId: number): Promise<void> {
+            const actorRole = await this.getActorRole(actorId, associationId);
+    
+            if (actorRole !== 'president' && actorRole !== 'vice-president') {
+                throw new ForbiddenException('Seul le président ou le vice-président peut supprimer l’association');
             }
         }
 }
