@@ -1,4 +1,6 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ApiHelperService } from '../services/api-helper.service';
 import { TokenStorageService } from '../services/token-storage.service';
 import { Router } from '@angular/router';
@@ -26,6 +28,7 @@ interface UserRole {
 }
 
 @Component({
+  imports: [FormsModule],
   selector: 'app-users-list',
   styleUrl: './users-list.scss',
   templateUrl: './users-list.html',
@@ -35,6 +38,10 @@ export class UsersList implements OnInit {
   selectedAssociationId = signal<number | null>(null);
   isLoading = signal(true);
   errorMessage = signal('');
+  createAssociationOpen = signal(false);
+  associationName = signal('');
+  isCreatingAssociation = signal(false);
+  createAssociationError = signal('');
 
   constructor(
     private api: ApiHelperService,
@@ -56,7 +63,16 @@ export class UsersList implements OnInit {
         throw new Error('Utilisateur non identifié');
       }
 
-      const roles = await this.api.get({ endpoint: `/users/${userId}/roles` }) as UserRole[];
+      let roles: UserRole[];
+      try {
+        roles = await this.api.get({ endpoint: `/users/${userId}/roles` }) as UserRole[];
+      } catch (error) {
+        if (!(error instanceof HttpErrorResponse) || error.status !== 404) {
+          throw error;
+        }
+        roles = [];
+      }
+
       const uniqueAssociations = new Map<number, string>();
 
       for (const role of roles) {
@@ -100,6 +116,38 @@ export class UsersList implements OnInit {
     this.router.navigate(['/association', id]);
   }
 
+  openCreateAssociation(): void {
+    this.associationName.set('');
+    this.createAssociationError.set('');
+    this.createAssociationOpen.set(true);
+  }
+
+  async createAssociation(): Promise<void> {
+    const name = this.associationName().trim();
+    if (!name) {
+      this.createAssociationError.set('Le nom de l’association ne peut pas être vide.');
+      return;
+    }
+
+    this.isCreatingAssociation.set(true);
+    this.createAssociationError.set('');
+
+    try {
+      const association = await this.api.post({
+        endpoint: '/associations/mine',
+        data: { name },
+      }) as Association;
+
+      this.associations.update((current) => [...current, association]);
+      this.createAssociationOpen.set(false);
+      await this.router.navigate(['/association', association.id]);
+    } catch (error) {
+      this.createAssociationError.set(this.getErrorMessage(error));
+    } finally {
+      this.isCreatingAssociation.set(false);
+    }
+  }
+
   private getUserIdFromToken(): number | null {
     const token = this.tokenStorage.getToken();
     if (!token) {
@@ -111,5 +159,18 @@ export class UsersList implements OnInit {
     } catch {
       return null;
     }
+  }
+
+  private getErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      const message = error.error?.message;
+      if (typeof message === 'string') {
+        return message;
+      }
+    }
+
+    return error instanceof Error
+      ? error.message
+      : 'Une erreur inattendue est survenue.';
   }
 }

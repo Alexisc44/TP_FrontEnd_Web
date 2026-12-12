@@ -64,6 +64,27 @@ export class AssociationsService {
         return this.getDTOById(association.id);
     }
 
+    // utilisation d'un manager pour enregistrer deux entitées liées en même temps
+    async createForUser(userId: number, name: string): Promise<AssociationsDTO> {
+        return this.repository.manager.transaction(async (manager) => {
+            const user = await manager.findOneBy(User, { id: userId });
+            if (!user) {
+                throw new NotFoundException(`User with ID ${userId} not found`);
+            }
+
+            const association = manager.create(Association, { name, users: [user] });
+            const savedAssociation = await manager.save(Association, association);
+            const president = manager.create(Role, {
+                name: 'president',
+                user,
+                association: savedAssociation,
+            });
+            await manager.save(Role, president);
+
+            return this.toDTO(savedAssociation, [president]);
+        });
+    }
+
     async updateDTO(
         assoId: number,
         idUsers: number[],

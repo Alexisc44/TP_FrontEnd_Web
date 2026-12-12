@@ -70,6 +70,16 @@ let AssociationsController = class AssociationsController {
         this.compteur_id++;
         return asso;
     }
+    async createForCurrentUser(input, request) {
+        if (typeof input?.name !== 'string' || input.name.trim() === '') {
+            throw new common_1.BadRequestException('Association name cannot be empty');
+        }
+        const creatorId = Number(request.user?.id);
+        if (!Number.isInteger(creatorId) || creatorId <= 0) {
+            throw new common_1.UnauthorizedException('Invalid user in access token');
+        }
+        return this.service.createForUser(creatorId, input.name.trim());
+    }
     async getById(parameter) {
         const assoId = +parameter;
         if (isNaN(assoId) || assoId <= 0) {
@@ -171,6 +181,18 @@ __decorate([
     __metadata("design:paramtypes", [association_input_1.AssociationsInput]),
     __metadata("design:returntype", Promise)
 ], AssociationsController.prototype, "create", null);
+__decorate([
+    (0, common_1.Post)('mine'),
+    (0, common_1.UseGuards)((0, passport_1.AuthGuard)('jwt')),
+    (0, swagger_1.ApiCreatedResponse)({
+        description: 'The association has been created and its creator is president.'
+    }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", Promise)
+], AssociationsController.prototype, "createForCurrentUser", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOkResponse)({

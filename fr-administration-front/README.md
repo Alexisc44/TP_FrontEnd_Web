@@ -10,7 +10,7 @@
 - [x] Rechercher un utilisateur ou une association par son ID.
 - [x] Supprimer une association ou un utilisateur.
 - [x] Ajouter un utilisateur.
-- [ ] Ajouter une association.
+- [x] Ajouter une association.
 - [x] Modifier une association (nom et rôles des membres).
 - [ ] Faire le readme
 

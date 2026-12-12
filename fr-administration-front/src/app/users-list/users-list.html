@@ -11,6 +11,13 @@
           {{ associations().length }} {{ associations().length > 1 ? 'associations' : 'association' }}
         </span>
       }
+      <button
+        class="create_association_button"
+        type="button"
+        (click)="openCreateAssociation()"
+      >
+        Ajouter une association
+      </button>
     </header>
 
     @if (isLoading()) {
@@ -85,3 +92,50 @@
     }
   </div>
 </main>
+
+@if (createAssociationOpen()) {
+  <div class="create_association_overlay">
+    <section
+      class="create_association_dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-association-title"
+    >
+      <h2 id="create-association-title">Créer une association</h2>
+      <p>Tu en seras automatiquement le président et le premier membre.</p>
+
+      <form (ngSubmit)="createAssociation()">
+        <label for="association-name">Nom de l’association</label>
+        <input
+          id="association-name"
+          type="text"
+          name="associationName"
+          [ngModel]="associationName()"
+          (ngModelChange)="associationName.set($event)"
+          [disabled]="isCreatingAssociation()"
+          required
+        >
+
+        @if (createAssociationError()) {
+          <p class="create_association_error" role="alert">
+            {{ createAssociationError() }}
+          </p>
+        }
+
+        <div class="create_association_actions">
+          <button
+            class="cancel_button"
+            type="button"
+            (click)="createAssociationOpen.set(false)"
+            [disabled]="isCreatingAssociation()"
+          >
+            Annuler
+          </button>
+          <button type="submit" [disabled]="isCreatingAssociation()">
+            {{ isCreatingAssociation() ? 'Création…' : 'Créer' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}

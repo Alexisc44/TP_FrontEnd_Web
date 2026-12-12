@@ -16,6 +16,7 @@ exports.AssociationsService = void 0;
 const common_1 = require("@nestjs/common");
 const association_entity_1 = require("./association.entity");
 const users_service_1 = require("../users/users.service");
+const user_entity_1 = require("../users/user.entity");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const role_entity_1 = require("../role/role.entity");
@@ -60,6 +61,23 @@ let AssociationsService = class AssociationsService {
     async createDTO(assoId, idUsers, name) {
         const association = await this.create(assoId, idUsers, name);
         return this.getDTOById(association.id);
+    }
+    async createForUser(userId, name) {
+        return this.repository.manager.transaction(async (manager) => {
+            const user = await manager.findOneBy(user_entity_1.User, { id: userId });
+            if (!user) {
+                throw new common_1.NotFoundException(`User with ID ${userId} not found`);
+            }
+            const association = manager.create(association_entity_1.Association, { name, users: [user] });
+            const savedAssociation = await manager.save(association_entity_1.Association, association);
+            const president = manager.create(role_entity_1.Role, {
+                name: 'president',
+                user,
+                association: savedAssociation,
+            });
+            await manager.save(role_entity_1.Role, president);
+            return this.toDTO(savedAssociation, [president]);
+        });
     }
     async updateDTO(assoId, idUsers, name) {
         await this.update(assoId, idUsers, name);

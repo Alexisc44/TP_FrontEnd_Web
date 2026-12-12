@@ -1,4 +1,4 @@
-import { Controller, Get, Body, Post, Param, NotFoundException, Put, Delete, Query, Request, UseGuards } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Body, Post, Param, NotFoundException, Put, Delete, Query, Request, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { AssociationsService } from './associations.service';
 import { User } from '../users/user.entity';
@@ -100,6 +100,27 @@ async getMinutesByAssociation(@Param('id') parameter: string, @Query('sort') sor
         const asso = await this.service.createDTO(this.compteur_id, input.idUsers, input.name);
         this.compteur_id ++;
         return asso;
+    }
+
+@Post('mine')
+@UseGuards(AuthGuard('jwt'))
+@ApiCreatedResponse({
+    description: 'The association has been created and its creator is president.'
+})
+    async createForCurrentUser(
+        @Body() input: Pick<AssociationsInput, 'name'>,
+        @Request() request: any,
+    ): Promise<AssociationsDTO> {
+        if (typeof input?.name !== 'string' || input.name.trim() === '') {
+            throw new BadRequestException('Association name cannot be empty');
+        }
+
+        const creatorId = Number(request.user?.id);
+        if (!Number.isInteger(creatorId) || creatorId <= 0) {
+            throw new UnauthorizedException('Invalid user in access token');
+        }
+
+        return this.service.createForUser(creatorId, input.name.trim());
     }
 
 @Get(':id')
