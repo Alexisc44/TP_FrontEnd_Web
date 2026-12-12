@@ -8,8 +8,8 @@
 - [x] Accéder à la fiche d’un utilisateur (informations personnelles et associations dont il est au moins membre).
 - [x] Accéder à la fiche d’une association (informations, membres et minutes).
 - [x] Rechercher un utilisateur ou une association par son ID.
-- [ ] Supprimer une association ou un utilisateur.
-- [ ] Ajouter un utilisateur.
+- [x] Supprimer une association ou un utilisateur.
+- [x] Ajouter un utilisateur.
 - [ ] Ajouter une association.
 - [ ] Modifier une association (par exemple, modifier les rôles).
 
