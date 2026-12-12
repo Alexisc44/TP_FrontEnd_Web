@@ -93,17 +93,20 @@ $white: #fff;
     align-items: center;
     background: $white;
     color: #304542;
+    cursor: pointer;
     display: flex;
     justify-content: space-between;
     min-height: 60px;
     padding: 12px 20px;
+    transition: background-color 150ms, color 150ms;
 
     & + li {
       border-top: 1px solid #f0f2ef;
     }
 
     &:hover {
-      background: #fafbfa;
+      background: #f3f7f3;
+      color: $primary;
     }
   }
 }

@@ -76,8 +76,6 @@ export class ApiHelperService {
       params: queryParams,
     };
 
-    console.log(method, url, JSON.stringify(requestOptions));
-
     let req: Observable<any>;
     if (methodWanted === 'get') {
       req = this.http.get(url, { ...requestOptions, observe: 'response' });

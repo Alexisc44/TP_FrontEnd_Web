@@ -14,9 +14,9 @@ $danger: #9a3535;
   font-family: 'Inter', system-ui, sans-serif;
   min-height: calc(100vh - 70px);
   margin: 0 auto;
-  min-width: 50vw;
   max-width: 800px;
   padding: 40px 20px 60px;
+  width: 100%;
 }
 
 .profil_header {
@@ -67,6 +67,126 @@ $danger: #9a3535;
   gap: 10px;
 }
 
+.member_profile,
+.search_results button {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: 8px;
+  text-align: left;
+}
+
+.member_profile {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  min-width: 0;
+  transition: background-color 150ms, color 150ms;
+  width: 100%;
+
+  &:hover {
+    background: #f3f7f3;
+    color: $primary;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: 2px;
+  }
+}
+
+.member_remove {
+  background: #fff;
+  border: 1px solid #e2bdbd;
+  color: $danger;
+  font-size: 12px;
+  padding: 8px;
+}
+
+.search_user {
+  background: #fff;
+  border: 1px solid $border;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.search_user_header,
+.search_field {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.search_user_header {
+  margin-bottom: 10px;
+
+  h3 {
+    color: #203839;
+    font-size: 15px;
+    margin: 0;
+  }
+
+  .search_close {
+    background: #f3f6f2;
+    border: 0;
+    color: $text;
+    height: 34px;
+    padding: 0;
+    width: 34px;
+  }
+}
+
+.search_field {
+  background: #f7f9f6;
+  border: 1px solid #dce5dc;
+  border-radius: 10px;
+  justify-content: flex-start;
+  padding: 0 10px;
+
+  &:focus-within {
+    border-color: $primary;
+  }
+
+  input {
+    background: transparent;
+    border: 0;
+    color: $text_dark;
+    font: inherit;
+    min-width: 0;
+    outline: 0;
+    padding: 11px 0;
+    width: 100%;
+  }
+}
+
+.search_icon {
+  color: $primary;
+}
+
+.search_hint,
+.empty_result {
+  color: $text;
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.search_results {
+  border-top: 1px solid $border;
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 8px 0 0;
+
+  button {
+    width: 100%;
+
+    &:hover {
+      background: #f3f7f3;
+    }
+  }
+}
+
 button {
   border-radius: 10px;
   cursor: pointer;
@@ -106,29 +226,14 @@ button {
     background: #f7f9f6;
     border: 1px solid #edf0ec;
     border-radius: 10px;
-    cursor: pointer;
-    display: flex;
+    display: grid;
     gap: 10px;
-    justify-content: flex-start;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     min-height: 40px;
-    padding: 10px 15px;
+    padding: 4px 8px;
 
     &:hover {
       border-color: #bfd3c7;
-    }
-  }
-
-  li button {
-    background: #fff;
-    border: 1px solid #e2bdbd;
-    color: $danger;
-    font-size: 12px;
-    margin-left: 0;
-    order: 2;
-    padding: 8px 10px;
-
-    &:hover {
-      background: #fff5f5;
     }
   }
 }
@@ -137,10 +242,9 @@ button {
   background: $primary_light;
   border-radius: 20px;
   color: #3d756b;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  margin-left: auto;
-  order: 1;
+  justify-self: end;
   padding: 5px 10px;
 }
 
@@ -180,12 +284,14 @@ button {
 .error_message,
 .pop_up_action {
   box-sizing: border-box;
+  color: $text_dark;
+  font-family: 'Inter', system-ui, sans-serif;
   left: 50%;
   margin: 0;
   max-width: 400px;
   padding: 20px;
   position: fixed;
-  text-align: center;
+  text-align: left;
   top: 50%;
   transform: translate(-50%, -50%);
   width: calc(100% - 40px);
@@ -204,15 +310,11 @@ button {
   }
 }
 
-.error_message button,
-.pop_up_action button {
-  margin: 5px;
-}
-
 .error_message button {
   background: #fff;
   border: 1px solid #dce3dd;
   color: #52635f;
+  margin-top: 8px;
 }
 
 select {
@@ -234,6 +336,23 @@ select {
 
   h2 {
     text-align: left;
+  }
+}
+
+.pop_up_action .danger_action {
+  background: $danger;
+
+  &:hover {
+    background: #7f2b2b;
+  }
+}
+
+.role_modal {
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 10px;
   }
 }
 
@@ -290,6 +409,7 @@ select {
 
 .modal_actions {
   display: flex;
+  gap: 8px;
   justify-content: flex-end;
   margin-top: 15px;
 }
@@ -317,8 +437,7 @@ select {
   }
 
   .members_list li {
-    align-items: flex-start;
-    flex-wrap: wrap;
+    gap: 4px;
   }
 
   .action_buttons {

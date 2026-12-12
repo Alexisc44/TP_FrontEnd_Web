@@ -23,13 +23,11 @@
                 <h2>{{ association()?.name }}</h2>
                 <!-- <p>{{ association()?.description }}</p> -->
             </div>
-            @if (isAdmin() || isOwner()) {
+            @if (isAdmin()) {
                 <div class="action_buttons">
-                    @if (isAdmin()) {
-                        <button type="button" (click)="openAssociationEditor()">
-                            Modifier l'association
-                        </button>
-                    }
+                    <button type="button" (click)="openAssociationEditor()">
+                        Modifier l'association
+                    </button>
 
                     @if (isOwner()) {
                         <button type="button" (click)="openDeleteNotify.set(true)">
@@ -37,25 +35,55 @@
                         </button>
                     }
 
-                    @if (isAdmin()){
-                        <button type="button" (click)="searchUser.set(true)">
-                            Ajouter un membre
-                        </button>
-                    }
-
-                    @if (searchUser()) {
-                        <div class="search_user">
-                            <input type="text" placeholder="Rechercher un utilisateur" [(ngModel)]="searchText" (input)="updateSearchUsers()">
-                            <ul>
+                    <button
+                        type="button"
+                        [attr.aria-expanded]="searchUser()"
+                        (click)="searchUser.set(!searchUser())"
+                    >
+                        Ajouter un membre
+                    </button>
+                </div>
+                @if (searchUser()) {
+                    <section class="search_user" aria-labelledby="user-search-title">
+                        <div class="search_user_header">
+                            <h3 id="user-search-title">Rechercher un utilisateur</h3>
+                            <button
+                                class="search_close"
+                                type="button"
+                                aria-label="Fermer la recherche"
+                                (click)="searchUser.set(false)"
+                            >
+                                ×
+                            </button>
+                        </div>
+                        <label class="search_field">
+                            <span class="search_icon" aria-hidden="true">⌕</span>
+                            <input
+                                type="search"
+                                placeholder="Nom ou prénom"
+                                aria-label="Nom ou prénom de l’utilisateur"
+                                autocomplete="off"
+                                [(ngModel)]="searchText"
+                                (input)="updateSearchUsers()"
+                            >
+                        </label>
+                        @if (searchText.trim()) {
+                            <ul class="search_results" aria-label="Résultats de recherche">
                                 @for (user of searchResults(); track user.id) {
-                                    <li (click)="addMember(user.id)">
-                                        {{ user.firstname }} {{ user.lastname }}
+                                    <li>
+                                        <button type="button" (click)="addMember(user.id)">
+                                            <span>{{ user.firstname }} {{ user.lastname }}</span>
+                                        </button>
                                     </li>
+                                } @empty {
+                                    <li class="empty_result">Aucun utilisateur trouvé.</li>
                                 }
                             </ul>
-                        </div>
-                    }
-                </div>
+                        } @else {
+                            <p class="search_hint">Saisissez un nom ou un prénom pour afficher les résultats.</p>
+                        }
+                    </section>
+                }
             }
             <div class="members_list">
                 <h3>Membres</h3>
@@ -64,12 +92,21 @@
                         <li>Aucun membre trouvé.</li>
                     } @else {
                         @for (member of members(); track member.id) {
-                            <li (click)="checkProfil(member.id)" style="cursor: pointer;">
-                                {{ member.firstname }} {{ member.name }}
+                            <li>
+                                <button
+                                    class="member_profile"
+                                    type="button"
+                                    (click)="checkProfil(member.id)"
+                                >
+                                    <strong>{{ member.firstname }} {{ member.name }}</strong>
+                                </button>
                                 <span class="role_badge">{{ member.role || 'Rôle non défini' }}</span>
-
                                 @if(isAdmin()) {
-                                    <button type="button" (click)="openDeleteMemberNotify.set(true); deleteIdUser.set(member.id); $event.stopPropagation()">
+                                    <button
+                                        class="member_remove"
+                                        type="button"
+                                        (click)="openDeleteMemberNotify.set(true); deleteIdUser.set(member.id)"
+                                    >
                                         Supprimer
                                     </button>
                                 }
@@ -152,41 +189,46 @@
 }
 
 @if (openDeleteNotify()) {
-    <div class="pop_up_action">
-        <h2>Voulez-vous vraiment supprimer l'association ?</h2>
+    <div class="pop_up_action confirmation_modal" role="dialog" aria-modal="true" aria-labelledby="delete-association-title">
+        <h2 id="delete-association-title">Supprimer l’association ?</h2>
         <p>Cette action est irréversible et supprimera toutes les données associées à l'association.</p>
-        <button type="button" (click)="openDeleteNotify.set(false)">Annuler</button>
-        <button type="button" (click)="deleteAssociation()">Supprimer</button>
+        <div class="modal_actions">
+            <button class="secondary_action" type="button" (click)="openDeleteNotify.set(false)">Annuler</button>
+            <button class="danger_action" type="button" (click)="deleteAssociation()">Supprimer</button>
+        </div>
     </div>
 }
 
 
 @if(openDeleteMemberNotify()) {
-    <div class="pop_up_action">
-        <h2>Voulez-vous vraiment supprimer ce membre de l'association ?</h2>
-        <p>Cette action est irréversible et supprimera toutes les données associées à ce membre dans l'association.</p>
-        <button type="button" (click)="openDeleteMemberNotify.set(false); deleteIdUser.set(null)">Annuler</button>
-        <button type="button" (click)="removeMember(deleteIdUser()); openDeleteMemberNotify.set(false)">Supprimer</button>
+    <div class="pop_up_action confirmation_modal" role="dialog" aria-modal="true" aria-labelledby="delete-member-title">
+        <h2 id="delete-member-title">Retirer ce membre ?</h2>
+        <p>Cette personne perdra l’accès à l’association. Les procès-verbaux ne seront pas supprimés.</p>
+        <div class="modal_actions">
+            <button class="secondary_action" type="button" (click)="openDeleteMemberNotify.set(false); deleteIdUser.set(null)">Annuler</button>
+            <button class="danger_action" type="button" (click)="removeMember(deleteIdUser()); openDeleteMemberNotify.set(false)">Retirer</button>
+        </div>
     </div>
 }
 
 @if(openRoleNotify()) {
-    <div class="pop_up_action">
-        <h2>Choisir un rôle</h2>
-        <select [(ngModel)]="roleName">
+    <div class="pop_up_action role_modal" role="dialog" aria-modal="true" aria-labelledby="add-member-title">
+        <h2 id="add-member-title">Ajouter ce membre</h2>
+        <label for="member-role">Rôle dans l’association</label>
+        <select id="member-role" name="memberRole" [(ngModel)]="roleName">
             @for (role of availableRoleOptions(); track role.value) {
                 <option [value]="role.value">{{ role.label }}</option>
             }
         </select>
-        <div>
-            <button type="button" (click)="openRoleNotify.set(false); addUserId.set(null)">Annuler</button>
+        <div class="modal_actions">
+            <button class="secondary_action" type="button" (click)="openRoleNotify.set(false); addUserId.set(null)">Annuler</button>
             <button type="button" (click)="confirmAddMember()">Ajouter</button>
         </div>
     </div>
 }
 
 @if (errorMessageAction()) {
-    <div class="error_message">
+    <div class="error_message" role="alert">
         <p>{{ errorMessageAction() }}</p>
         <button type="button" (click)="errorMessageAction.set(''); openDeleteNotify.set(false)">
             Fermer

@@ -84,6 +84,13 @@ $container_width: 780px;
   }
 }
 
+.card_header {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  padding: 0 15px;
+}
+
 .card_button {
   align-items: center;
   background: $white;
@@ -93,23 +100,24 @@ $container_width: 780px;
   display: flex;
   font: inherit;
   min-height: 80px;
-  padding: 15px;
+  min-width: 0;
+  padding: 15px 0;
   text-align: left;
-  width: 100%;
+  flex: 1;
 
   &:hover {
-    background: #fafbfa;
+    background: #f3f7f3;
   }
 
   &:focus-visible {
     outline: 2px solid $primary;
-    outline-offset: -3px;
+    outline-offset: 2px;
   }
+
 }
 
 .mark,
-.avatar,
-.empty_icon {
+.avatar {
   align-items: center;
   background: #e5f1ea;
   border-radius: 10px;
@@ -150,7 +158,6 @@ $container_width: 780px;
   color: #7d918b;
   font-size: 25px;
   line-height: 1;
-  margin-left: 8px;
   margin-left: auto;
   transform: rotate(90deg);
   transition: transform 180ms;
@@ -167,10 +174,33 @@ $container_width: 780px;
 
 .member_row {
   align-items: center;
+  background: transparent;
+  border: 0;
+  color: inherit;
   display: grid;
+  cursor: pointer;
+  font: inherit;
   gap: 10px;
   grid-template-columns: 35px minmax(0, 1fr) auto;
   min-height: 60px;
+  padding: 10px 0;
+  text-align: left;
+  transition: background-color 150ms, color 150ms;
+  width: 100%;
+
+  &:hover {
+    background: #edf4ef;
+    color: $primary;
+
+    .member_name strong {
+      color: $primary;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: 2px;
+  }
 
   & + & {
     border-top: 1px solid #f0f2ef;
@@ -187,6 +217,7 @@ $container_width: 780px;
 .member_name strong {
   color: #304542;
   font-size: 13px;
+  transition: color 150ms;
 }
 
 .role {
@@ -305,21 +336,30 @@ $container_width: 780px;
 }
 
 .eye {
+  align-items: center;
   background: #edf4ef;
   border: 0;
   border-radius: 5px;
-  box-sizing: border-box;
   cursor: pointer;
-  flex: 0 0 35px;
-  height: 35px;
-  margin-left: auto;
-  object-fit: contain;
-  padding: 7px;
-  width: 35px;
+  display: inline-flex;
+  flex: 0 0 38px;
+  height: 38px;
+  justify-content: center;
+  padding: 0;
+  transition: background-color 150ms;
 
   img {
-    height: 20px;
-    width: 20px;
+    height: 22px;
+    width: 22px;
+  }
+
+  &:hover {
+    background: #dcebe1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: 2px;
   }
 }
 

@@ -109,10 +109,17 @@ nav {
   align-items: center;
   border-radius: 7px;
   color: #304542;
+  cursor: pointer;
   display: flex;
   font-size: 13px;
   justify-content: space-between;
   padding: 8px 6px;
+  transition: background-color 150ms, color 150ms;
+
+  &:hover {
+    background: #f3f7f3;
+    color: #2f756c;
+  }
 
   small,
   .search-empty,
