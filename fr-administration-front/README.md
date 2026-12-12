@@ -11,7 +11,8 @@
 - [x] Supprimer une association ou un utilisateur.
 - [x] Ajouter un utilisateur.
 - [ ] Ajouter une association.
-- [ ] Modifier une association (par exemple, modifier les rôles).
+- [x] Modifier une association (nom et rôles des membres).
+- [ ] Faire le readme
 
 
 

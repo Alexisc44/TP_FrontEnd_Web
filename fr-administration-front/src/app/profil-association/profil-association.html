@@ -26,7 +26,7 @@
             @if (isAdmin() || isOwner()) {
                 <div class="action_buttons">
                     @if (isAdmin()) {
-                        <button type="button" (click)="openUpdateNotify.set(true)">
+                        <button type="button" (click)="openAssociationEditor()">
                             Modifier l'association
                         </button>
                     }
@@ -63,12 +63,10 @@
                     @if (!members() || members().length === 0) {
                         <li>Aucun membre trouvé.</li>
                     } @else {
-                        @for (member of members(); track member.name + '-' + member.firstname + '-' + member.age) {
+                        @for (member of members(); track member.id) {
                             <li (click)="checkProfil(member.id)" style="cursor: pointer;">
                                 {{ member.firstname }} {{ member.name }}
-                                <span class="role_badge">{{ member.role }}</span>
-                                @if(isAdmin()) {
-                                }
+                                <span class="role_badge">{{ member.role || 'Rôle non défini' }}</span>
 
                                 @if(isAdmin()) {
                                     <button type="button" (click)="openDeleteMemberNotify.set(true); deleteIdUser.set(member.id); $event.stopPropagation()">
@@ -86,14 +84,70 @@
 
 
 @if (openUpdateNotify()) {
-    <div class="pop_up_action">
-        <h2>Voulez-vous vraiment modifier l'association ?</h2>
-        <p>Cette action nécessite une méthode de modification encore à implémenter.</p>
-        <button type="button" (click)="openUpdateNotify.set(false)">Annuler</button>
-        <button type="button"
-                (click)="openUpdateNotify.set(false); canupdateAssociation()">
-            Modifier
-        </button>
+    <div class="pop_up_action edit_association_modal" role="dialog" aria-modal="true" aria-labelledby="edit-association-title">
+        <h2 id="edit-association-title">Modifier l'association</h2>
+        <form (ngSubmit)="saveAssociationChanges()">
+            <label class="edit_field">
+                <span>Nom de l'association</span>
+                <input
+                    type="text"
+                    name="associationName"
+                    [ngModel]="associationNameDraft()"
+                    (ngModelChange)="associationNameDraft.set($event)"
+                    [disabled]="isSavingAssociation()"
+                    required
+                >
+            </label>
+
+            <section class="role_editor">
+                <h3>Rôles des membres</h3>
+                @for (member of members(); track member.id) {
+                    <div class="role_editor_row">
+                        <span>{{ member.firstname }} {{ member.name }}</span>
+                        @if (canEditMemberRole(member) && (isSupportedRole(member.role) || !member.role || isOwner())) {
+                            <select
+                                [name]="'role-' + member.id"
+                                [ngModel]="roleDrafts()[member.id] ?? ''"
+                                (ngModelChange)="setRoleDraft(member.id, $event)"
+                                [disabled]="isSavingAssociation()"
+                                [attr.aria-label]="'Rôle de ' + member.firstname + ' ' + member.name"
+                            >
+                                @if (!member.role) {
+                                    <option value="">Aucun rôle</option>
+                                } @else if (!isSupportedRole(member.role)) {
+                                    <option [value]="roleDrafts()[member.id]" disabled>
+                                        {{ member.role }} (rôle actuel)
+                                    </option>
+                                }
+                                @for (role of availableRoleOptions(); track role.value) {
+                                    <option [value]="role.value">{{ role.label }}</option>
+                                }
+                            </select>
+                        } @else {
+                            <span class="role_readonly">{{ member.role || 'Rôle non défini' }}</span>
+                        }
+                    </div>
+                }
+            </section>
+
+            @if (editErrorMessage()) {
+                <p class="edit_error" role="alert">{{ editErrorMessage() }}</p>
+            }
+
+            <div class="modal_actions">
+                <button
+                    class="secondary_action"
+                    type="button"
+                    (click)="openUpdateNotify.set(false)"
+                    [disabled]="isSavingAssociation()"
+                >
+                    Annuler
+                </button>
+                <button type="submit" [disabled]="isSavingAssociation()">
+                    {{ isSavingAssociation() ? 'Enregistrement…' : 'Enregistrer' }}
+                </button>
+            </div>
+        </form>
     </div>
 }
 
@@ -120,10 +174,9 @@
     <div class="pop_up_action">
         <h2>Choisir un rôle</h2>
         <select [(ngModel)]="roleName">
-            <option value="membre">Membre</option>
-            <option value="admin">Admin</option>
-            <option value="president">Président</option>
-            <option value="vice-president">Vice-président</option>
+            @for (role of availableRoleOptions(); track role.value) {
+                <option [value]="role.value">{{ role.label }}</option>
+            }
         </select>
         <div>
             <button type="button" (click)="openRoleNotify.set(false); addUserId.set(null)">Annuler</button>

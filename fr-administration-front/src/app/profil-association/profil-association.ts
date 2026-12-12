@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, OnDestroy, OnInit, signal } from '@angular/core';
 import { ApiHelperService } from '../services/api-helper.service';
 import { TokenStorageService } from '../services/token-storage.service';
@@ -24,6 +25,13 @@ interface Association {
   name: string;
   members: Member[];
 }
+
+const ROLE_OPTIONS = [
+  { value: 'membre', label: 'Membre' },
+  { value: 'admin', label: 'Admin' },
+  { value: 'president', label: 'Président' },
+  { value: 'vice-president', label: 'Vice-président' },
+] as const;
 
 @Component({
   imports: [FormsModule],
@@ -53,10 +61,18 @@ export class ProfilAssociation implements OnInit, OnDestroy {
     return role === 'president' || role === 'vice-president';
   });
 
+  availableRoleOptions = computed(() =>
+    this.isOwner() ? ROLE_OPTIONS : ROLE_OPTIONS.slice(0, 2),
+  );
+
   deleteIdUser = signal<number | null>(null);
 
   errorMessageAction = signal('');
   openUpdateNotify = signal(false);
+  associationNameDraft = signal('');
+  roleDrafts = signal<Record<number, string>>({});
+  isSavingAssociation = signal(false);
+  editErrorMessage = signal('');
   openDeleteNotify = signal(false);
   openDeleteMemberNotify = signal(false);
   openUpdate = signal(false);
@@ -115,29 +131,125 @@ export class ProfilAssociation implements OnInit, OnDestroy {
     }
   }
 
-  async canupdateAssociation(): Promise<boolean> {
-
-    const AssociationId = this.selectedAssociationId();
-
-    if (AssociationId === null) {
-      this.errorMessage.set('Aucune association sélectionnée.');
-      return false;
+  openAssociationEditor(): void {
+    const association = this.association();
+    if (!association) {
+      this.editErrorMessage.set('Aucune association chargée.');
+      return;
     }
 
-    
-    try {
-      await this.loadAssociation(AssociationId);
+    const drafts: Record<number, string> = {};
+    for (const member of association.members) {
+      drafts[member.id] = this.normalizeRole(member.role);
+    }
 
-      if (this.isAdmin()) {
-        return true;
+    this.associationNameDraft.set(association.name);
+    this.roleDrafts.set(drafts);
+    this.editErrorMessage.set('');
+    this.openUpdateNotify.set(true);
+  }
+
+  setRoleDraft(userId: number, role: string): void {
+    this.roleDrafts.update((drafts) => ({ ...drafts, [userId]: role }));
+  }
+
+  canEditMemberRole(member: Member): boolean {
+    if (this.isOwner()) {
+      return true;
+    }
+
+    const role = this.normalizeRole(member.role);
+    return this.isAdmin() && (!role || role === 'membre' || role === 'admin');
+  }
+
+  isSupportedRole(role: string | null): boolean {
+    const normalizedRole = this.normalizeRole(role);
+    return ROLE_OPTIONS.some((option) => option.value === normalizedRole);
+  }
+
+  async saveAssociationChanges(): Promise<void> {
+    const associationId = this.selectedAssociationId();
+    const association = this.association();
+    const name = this.associationNameDraft().trim();
+
+    if (associationId === null || !association) {
+      this.editErrorMessage.set('Aucune association sélectionnée.');
+      return;
+    }
+    if (!name) {
+      this.editErrorMessage.set('Le nom de l’association ne peut pas être vide.');
+      return;
+    }
+
+    this.isSavingAssociation.set(true);
+    this.editErrorMessage.set('');
+    let hasSavedChanges = false;
+
+    try {
+      if (name !== association.name) {
+        await this.api.put({
+          endpoint: `/associations/${associationId}`,
+          data: {
+            idUsers: association.members.map((member) => member.id),
+            name,
+          },
+        });
+        hasSavedChanges = true;
       }
-      else {
-        this.errorMessageAction.set('Vous n\'avez pas les droits nécessaires pour modifier cette association.');
-        return false;
+
+      const actorId = this.tokenStorage.getUserId();
+      const roleChanges = association.members
+        .map((member) => ({
+          member,
+          role: this.roleDrafts()[member.id] ?? this.normalizeRole(member.role),
+        }))
+        .filter(
+          ({ member, role }) =>
+            role !== '' && role !== this.normalizeRole(member.role),
+        )
+        .sort((left, right) => {
+          if (left.member.id === actorId) return 1;
+          if (right.member.id === actorId) return -1;
+          return 0;
+        });
+
+      for (const { member, role } of roleChanges) {
+        if (member.role) {
+          await this.api.put({
+            endpoint: `/roles/${member.id}/${associationId}`,
+            data: { name: role },
+          });
+        } else {
+          await this.api.post({
+            endpoint: '/roles',
+            data: {
+              name: role,
+              idUser: member.id,
+              idAssociation: associationId,
+            },
+          });
+        }
+        hasSavedChanges = true;
       }
+
+      await this.loadAssociation(associationId);
+      if (this.errorMessage()) {
+        throw new Error('Les changements ont été enregistrés, mais la fiche n’a pas pu être actualisée.');
+      }
+      this.openUpdateNotify.set(false);
     } catch (error) {
-      this.errorMessageAction.set('Une erreur est survenue lors de la tentative de modification de l\'association.');
-      return false;
+      if (hasSavedChanges) {
+        await this.loadAssociation(associationId);
+      }
+
+      const detail = this.getErrorMessage(error);
+      this.editErrorMessage.set(
+        hasSavedChanges
+          ? `La modification est partielle. Les changements effectués avant l’erreur ont pu être enregistrés. ${detail}`
+          : `La modification a échoué. ${detail}`,
+      );
+    } finally {
+      this.isSavingAssociation.set(false);
     }
   }
 
@@ -281,6 +393,29 @@ async updateSearchUsers(): Promise<void> {
     } catch (error) {
       this.errorMessageAction.set('Erreur lors de l’ajout du membre.');
     }
+  }
+
+  private normalizeRole(role: string | null): string {
+    const value = role?.trim().toLowerCase() ?? '';
+
+    if (value === 'member') return 'membre';
+    if (value === 'président') return 'president';
+    if (value === 'vice-président') return 'vice-president';
+
+    return value;
+  }
+
+  private getErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      const message = error.error?.message;
+      if (typeof message === 'string') {
+        return message;
+      }
+    }
+
+    return error instanceof Error
+      ? error.message
+      : 'Une erreur inattendue est survenue.';
   }
 
 

@@ -226,6 +226,91 @@ select {
   width: 100%;
 }
 
+.edit_association_modal {
+  max-height: calc(100vh - 40px);
+  max-width: 620px;
+  overflow-y: auto;
+  text-align: left;
+
+  h2 {
+    text-align: left;
+  }
+}
+
+.edit_field {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+
+  span {
+    font-weight: 600;
+  }
+
+  input {
+    border: 1px solid #dce3dd;
+    border-radius: 10px;
+    box-sizing: border-box;
+    color: $text_dark;
+    font: inherit;
+    padding: 10px 12px;
+    width: 100%;
+  }
+}
+
+.role_editor {
+  h3 {
+    font-size: 16px;
+    margin: 0 0 10px;
+  }
+}
+
+.role_editor_row {
+  align-items: center;
+  border-top: 1px solid $border;
+  display: flex;
+  gap: 15px;
+  justify-content: space-between;
+  padding: 10px 0;
+
+  select {
+    margin: 0;
+    max-width: 220px;
+  }
+}
+
+.role_readonly {
+  color: $text;
+  font-size: 13px;
+}
+
+.edit_error {
+  color: $danger;
+  line-height: 1.5;
+}
+
+.modal_actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 15px;
+}
+
+.pop_up_action .secondary_action {
+  background: #fff;
+  border: 1px solid #dce3dd;
+  color: #52635f;
+
+  &:hover {
+    background: #f7f9f6;
+  }
+}
+
+.pop_up_action button:disabled,
+.edit_field input:disabled,
+.role_editor_row select:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 @media (max-width: 600px) {
   .profil_container {
     padding: 30px 15px 40px;
@@ -239,5 +324,14 @@ select {
   .action_buttons {
     display: grid;
     grid-template-columns: 1fr;
+  }
+
+  .role_editor_row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .role_editor_row select {
+    max-width: none;
   }
 }
